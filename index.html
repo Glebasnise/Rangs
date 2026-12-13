@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0f16">
+<title>Мои ранги</title>
+<meta name="claude:search" content="Трекер спортивных рангов: вис на турнике, отжимания и другие упражнения. Можно записывать результаты, повышать ранги от бронзы до МАКС, смотреть графики, рекорды и достижения.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;max-width:520px;padding:16px 14px 92px;background:#0d0f16;color:#eef0f7;font-family:system-ui,sans-serif}
+h1{font-size:24px;margin:4px 0 14px}h2{font-size:18px;margin:0 0 10px}h3{font-size:17px;margin:0}
+.card{background:linear-gradient(160deg,#1d2130,#161924);border:1px solid #272c3d;border-radius:18px;padding:16px;margin-bottom:12px}
+.tap{cursor:pointer}.flex{display:flex;align-items:center;gap:14px}.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.dim{color:#8f96ad;font-size:13px}.big{font-size:30px;font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;text-align:center}
+.grid div{background:#181b27;border-radius:14px;padding:12px 4px}.grid b{display:block;font-size:22px}
+.bar{height:9px;background:#2a2f42;border-radius:5px;overflow:hidden;margin:8px 0 5px}.bar i{display:block;height:100%;border-radius:5px}
+input,select,textarea,button,.file{font:inherit;width:100%;padding:12px;border-radius:12px;border:1px solid #333a52;background:#10131c;color:#eef0f7;margin-top:8px}
+button,.file{display:block;background:#4b6bfb;border:0;font-weight:700;text-align:center}
+button.sec,.file{background:#2a3044}button.red{background:#8c2f43}
+label{display:block;margin-top:8px;color:#8f96ad;font-size:13px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;max-width:520px;margin:auto;background:#141722;border-top:1px solid #272c3d;padding-bottom:env(safe-area-inset-bottom)}
+nav a{flex:1;text-align:center;padding:10px 0;color:#8f96ad;text-decoration:none;font-size:12px}nav a span{display:block;font-size:22px}nav a.on{color:#fff}
+.step{display:flex;justify-content:space-between;gap:8px;padding:11px 12px;border-radius:12px;margin-top:6px;background:#10131c;border-left:5px solid}
+.step.no{opacity:.5}.step.now{outline:2px solid #fff}
+.watch{font-size:48px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+#toast{position:fixed;top:14px;left:14px;right:14px;max-width:490px;margin:auto;background:#fff;color:#111;padding:14px;border-radius:14px;font-weight:700;text-align:center;display:none;z-index:2}
+</style>
+</head>
+<body>
+<div id="app"></div><nav id="nav"></nav><div id="toast"></div>
+<script>
+const KEY='rangi-v1';
+const RANKS=[['Без ранга','#8a8f99',0],['Бронза','#d8925a',.2],['Серебро','#cfd6df',1/3],['Золото','#f5c542',.5],['Алмаз','#5fd8ff',.7],['Платина','#a8f0dc',.85],['МАКС','#ff4f73',1]];
+const BASE=[['Вис на турнике','сек',60],['Отжимания','раз',40],['Подтягивания','раз',12],['Приседания','раз',60],['Планка','сек',120],['Бег без остановки','мин',20]];
+const UNITS=['раз','сек','мин','м','кг'];
+let S={profile:null,ex:[]},noSave=false,timer=null,started=0;
+try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){noSave=true}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=v=>String(v).trim()===''?NaN:Number(String(v).replace(',','.'));
+const fmt=v=>String(Math.round(v*100)/100);
+const valid=v=>v>=0&&v<100000;
+let cloud=null,queue=Promise.resolve();
+function keep(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){noSave=true}}
+function push(){
+  if(!cloud)return;
+  const data={json:JSON.stringify(S),t:S.t||0};
+  queue=queue.then(()=>cloud.set(data)).catch(()=>toast('Не удалось сохранить в облаке'));
+}
+function save(){S.t=Date.now();keep();push()}
+async function connect(){
+  try{
+    if(!window.claude)return;
+    const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!db||!user)return;
+    const hadData=!!S.profile,doc=db.collection('data/users/'+await user.id()).doc('state'),snap=await doc.get();
+    if(!snap.exists&&snap.metadata&&snap.metadata.fromCache)return;
+    cloud=doc;
+    const r=snap.exists?snap.data():null;
+    if(r&&(!hadData||r.t>(S.t||0))){S=JSON.parse(r.json);keep();render()}
+    else if(S.profile)push();
+  }catch(e){}
+}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',2800)}
+
+// расчёты
+function factor(p){
+  const a=p.age<12?.6:p.age<16?.8:p.age<36?1:p.age<51?.85:.65,b=p.w/((p.h/100)**2);
+  return a*(b>30?.7:b>25?.85:b<18.5?.9:1);
+}
+const need=(e,i)=>Math.max(1,Math.ceil(e.max*RANKS[i][2]));
+const plus=(e,n)=>Math.ceil(e.max*(1+.25*n));
+const record=e=>e.history.reduce((m,h)=>Math.max(m,h.v),0);
+function status(e){
+  const v=record(e);let i=0,n=0;
+  for(let k=1;k<7;k++)if(v>=need(e,k))i=k;
+  if(i===6)while(v>=plus(e,n+1))n++;
+  let from,to,nextName;
+  if(i<6){let k=i+1;while(k<6&&need(e,k)<=v)k++;from=i?need(e,i):0;to=need(e,k);nextName=RANKS[k][0]}
+  else{from=plus(e,n);to=plus(e,n+1);nextName='МАКС х'+(n+1)}
+  return{v,i,n,color:RANKS[i][1],name:n?'МАКС х'+n:RANKS[i][0],to,nextName,score:i+n,pct:Math.max(0,Math.min(100,(v-from)/(to-from||1)*100))};
+}
+const today=()=>new Date().toLocaleDateString('ru-RU');
+function streak(){
+  const days=new Set(S.ex.flatMap(e=>e.history.map(h=>h.d))),d=new Date();let n=0;
+  const has=()=>days.has(d.toLocaleDateString('ru-RU'));
+  if(!has())d.setDate(d.getDate()-1);
+  while(has()){n++;d.setDate(d.getDate()-1)}
+  return n;
+}
+
+// элементы
+function medal(i,n,size){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="flex:none"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="${RANKS[i][1]}"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="${n?62:64}" text-anchor="middle" font-size="${n?30:40}" font-weight="800" fill="${RANKS[i][1]}">${n?'х'+n:i===6?'★':i||'–'}</text></svg>`;
+}
+const bar=(pct,color)=>`<div class="bar"><i style="width:${pct}%;background:${color}"></i></div>`;
+function chart(e){
+  const h=e.history.slice(-20);
+  if(h.length<2)return '<div class="dim">График появится после двух результатов</div>';
+  const top=Math.max(e.max,...h.map(x=>x.v))*1.1,x=k=>10+k*300/(h.length-1),y=v=>140-v/top*130;
+  return `<svg viewBox="0 0 320 150" width="100%"><line x1="10" x2="310" y1="${y(e.max)}" y2="${y(e.max)}" stroke="#ff4f73" stroke-dasharray="5 5"/><text x="12" y="${y(e.max)-4}" fill="#ff4f73" font-size="10">МАКС ${fmt(e.max)}</text><polyline fill="none" stroke="#6f8bff" stroke-width="3" points="${h.map((p,k)=>x(k)+','+y(p.v)).join(' ')}"/>${h.map((p,k)=>`<circle cx="${x(k)}" cy="${y(p.v)}" r="4" fill="#fff"/>`).join('')}</svg><div class="dim">Последние ${h.length} результатов</div>`;
+}
+
+// экраны
+function profileView(){
+  const p=S.profile||{};
+  return `<h1>${S.profile?'Профиль':'Добро пожаловать 👋'}</h1><div class="card"><h2>О тебе</h2>
+  <label>Возраст<input id="age" inputmode="numeric" value="${esc(p.age||'')}"></label>
+  <label>Рост, см<input id="h" inputmode="decimal" value="${esc(p.h||'')}"></label>
+  <label>Вес, кг<input id="w" inputmode="decimal" value="${esc(p.w||'')}"></label>
+  <button onclick="saveProfile()">Сохранить</button></div>`+(S.profile?`<div class="card"><h2>Резервная копия</h2><div class="dim">Сохраняй копию, чтобы не потерять рекорды</div>
+  <button class="sec" onclick="backup()">Показать копию</button><textarea id="bk" rows="4" placeholder="Текст копии"></textarea>
+  <button class="sec" onclick="restore()">Восстановить из текста</button></div>`:`<div class="card"><h2>Есть копия?</h2><textarea id="bk" rows="3" placeholder="Вставь текст копии"></textarea><button class="sec" onclick="restore()">Восстановить</button></div>`);
+}
+function homeView(){
+  const st=S.ex.map(status),avg=st.length?st.reduce((a,s)=>a+s.i,0)/st.length:0,o=Math.floor(avg);
+  return `<h1>🏆 Мои ранги</h1>${noSave?'<div class="card">⚠️ Этот просмотрщик не сохраняет данные. Открой файл в другом браузере.</div>':''}
+  <div class="card flex">${medal(o,0,86)}<div class="grow"><div class="dim">Общий ранг</div><div class="big" style="color:${RANKS[o][1]}">${RANKS[o][0]}</div>${bar(avg/6*100,RANKS[o][1])}<div class="dim">Пройдено ${Math.round(avg/6*100)}% пути до МАКС</div></div></div>
+  <div class="grid"><div><b>🔥 ${streak()}</b><span class="dim">дней подряд</span></div><div><b>${S.ex.reduce((a,e)=>a+e.history.length,0)}</b><span class="dim">результатов</span></div><div><b>${st.filter(s=>s.i===6).length}/${st.length}</b><span class="dim">на МАКС</span></div></div>`
+  +S.ex.map((e,k)=>{const s=st[k];return `<div class="card flex tap" onclick="location.hash='ex-${k}'">${medal(s.i,s.n,62)}<div class="grow"><h3>${esc(e.name)}</h3><div style="color:${s.color}">${s.name} · рекорд ${fmt(s.v)} ${esc(e.unit)}</div>${bar(s.pct,s.color)}<div class="dim">Ещё ${fmt(s.to-s.v)} ${esc(e.unit)} до «${s.nextName}»</div></div></div>`}).join('')
+  +`<button onclick="location.hash='add'">+ Своё упражнение</button>`;
+}
+function exView(k){
+  const e=S.ex[k],s=status(e),u=esc(e.unit),h=e.history;
+  const steps=[1,2,3,4,5,6].map(i=>[RANKS[i][0],need(e,i),RANKS[i][1]]);
+  for(let n=Math.max(1,s.n-1);n<=s.n+2;n++)steps.push(['МАКС х'+n,plus(e,n),RANKS[6][1]]);
+  const next=steps.findIndex(x=>x[1]>s.v);
+  return `<button class="sec" onclick="location.hash='home'">← Назад</button><h1 style="margin-top:14px">${esc(e.name)}</h1>
+  <div class="card" style="text-align:center">${medal(s.i,s.n,120)}<div class="big" style="color:${s.color}">${s.name}</div><div>Рекорд: <b>${fmt(s.v)} ${u}</b></div>${bar(s.pct,s.color)}<div class="dim">Следующий: «${s.nextName}» — ${fmt(s.to)} ${u}</div></div>
+  <div class="card"><h2>Новый результат</h2>${e.unit==='сек'||e.unit==='мин'?`<div class="watch" id="watch">0:00.0</div><button id="go" class="sec" onclick="stopwatch(${k})">▶ Секундомер</button>`:''}
+  <div class="row"><button class="sec" onclick="bump(-1)">−1</button><input id="val" inputmode="decimal" placeholder="${u}" value=""><button class="sec" onclick="bump(1)">+1</button></div>
+  <button onclick="addResult(${k})">Записать</button></div>
+  <div class="card"><h2>Прогресс</h2>${chart(e)}</div>
+  <div class="card"><h2>Лестница рангов</h2>${steps.map((x,i)=>`<div class="step ${s.v>=x[1]?'':'no'} ${i===next?'now':''}" style="border-color:${x[2]}"><span>${s.v>=x[1]?'✅':'🔒'} ${x[0]}</span><b>${fmt(x[1])} ${u}</b></div>`).join('')}</div>
+  <div class="card"><h2>История</h2>${h.length?h.map((r,j)=>`<div class="flex"><span class="grow">${esc(r.d)} — <b>${fmt(r.v)} ${u}</b></span><button class="sec" style="width:auto" onclick="removeResult(${k},${j})">✕</button></div>`).reverse().join(''):'<div class="dim">Пока пусто</div>'}</div>
+  <div class="card"><h2>Настройки</h2><label>Название<input id="en" value="${esc(e.name)}"></label><label>Норма МАКС, ${u}<input id="em" inputmode="decimal" value="${fmt(e.max)}"></label>
+  <button class="sec" onclick="editEx(${k})">Сохранить изменения</button><button class="red" onclick="removeEx(${k})">Удалить упражнение</button></div>`;
+}
+function recordsView(){
+  const st=S.ex.map(status),total=S.ex.reduce((a,e)=>a+e.history.length,0),days=streak();
+  const goals=[['Первый шаг','Записать результат',total>=1],['Разогрев','10 результатов',total>=10],['Железная воля','50 результатов',total>=50],['Три дня подряд','Записи 3 дня подряд',days>=3],['Неделя огня','Записи 7 дней подряд',days>=7],['Золотой','Любой ранг Золото',st.some(s=>s.i>=3)],['Вершина','Первый МАКС',st.some(s=>s.i===6)],['Выше максимума','МАКС х1',st.some(s=>s.n>=1)]];
+  return `<h1>Рекорды</h1><div class="card">${S.ex.map((e,k)=>{const r=e.history.find(h=>h.v===st[k].v);return `<div class="flex" style="margin:8px 0">${medal(st[k].i,st[k].n,40)}<div class="grow">${esc(e.name)}<div class="dim">${r?esc(r.d):'нет записей'}</div></div><b>${fmt(st[k].v)} ${esc(e.unit)}</b></div>`}).join('')}</div>
+  <h2>Достижения: ${goals.filter(g=>g[2]).length}/${goals.length}</h2>${goals.map(g=>`<div class="card flex" style="opacity:${g[2]?1:.45}"><span class="big">${g[2]?'🏅':'🔒'}</span><div><h3>${g[0]}</h3><div class="dim">${g[1]}</div></div></div>`).join('')}`;
+}
+function addView(){
+  return `<h1>Новое упражнение</h1><div class="card"><label>Название<input id="nn" maxlength="40"></label><label>Единица<select id="nu">${UNITS.map(u=>`<option>${u}</option>`).join('')}</select></label><label>Сколько нужно для МАКС<input id="nm" inputmode="decimal"></label><button onclick="addEx()">Добавить</button><button class="sec" onclick="location.hash='home'">Отмена</button></div><div class="dim">Остальные ранги посчитаются сами</div>`;
+}
+
+// действия
+function saveProfile(){
+  const p={age:num($('age').value),h:num($('h').value),w:num($('w').value)};
+  if(!(p.age>=5&&p.age<=100&&p.h>=80&&p.h<=250&&p.w>=15&&p.w<=300))return toast('Проверь возраст, рост и вес');
+  S.profile=p;
+  if(!S.ex.length)S.ex=BASE.map(b=>({name:b[0],unit:b[1],base:b[2],history:[]}));
+  S.ex.forEach(e=>{if(e.base&&!e.manual)e.max=Math.max(1,Math.round(e.base*factor(p)))});
+  save();toast('Сохранено');location.hash='home';render();
+}
+function bump(d){$('val').value=fmt(Math.max(0,(num($('val').value)||0)+d))}
+function stopwatch(k){
+  if(timer){
+    clearInterval(timer);timer=null;const sec=(Date.now()-started)/1000;
+    $('val').value=fmt(S.ex[k].unit==='мин'?sec/60:Math.floor(sec*10)/10);$('go').textContent='▶ Заново';return;
+  }
+  started=Date.now();$('go').textContent='⏹ Стоп';
+  timer=setInterval(()=>{const t=(Date.now()-started)/1000;$('watch').textContent=Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0')},100);
+}
+function addResult(k){
+  const e=S.ex[k],v=num($('val').value);
+  if(timer)return toast('Сначала останови секундомер');
+  if(!valid(v))return toast('Впиши число');
+  const a=status(e);e.history.push({v,d:today()});const b=status(e);save();render();
+  toast(b.score>a.score?'🎉 Новый ранг: '+b.name:b.v>a.v?'💪 Новый рекорд!':'Результат записан');
+}
+let armed='';
+function sure(key){if(armed===key){armed='';return true}armed=key;toast('Нажми ещё раз, чтобы удалить');setTimeout(()=>{if(armed===key)armed=''},3000);return false}
+function removeResult(k,j){if(sure('r'+k+'-'+j)){S.ex[k].history.splice(j,1);save();render()}}
+function editEx(k){
+  const e=S.ex[k],name=$('en').value.trim(),max=num($('em').value);
+  if(!name||!(max>0&&valid(max)))return toast('Проверь название и норму');
+  if(fmt(max)!==fmt(e.max)){e.max=max;e.manual=true}
+  e.name=name;save();render();toast('Сохранено');
+}
+function removeEx(k){if(sure('e'+k)){S.ex.splice(k,1);save();location.hash='home'}}
+function addEx(){
+  const name=$('nn').value.trim(),max=num($('nm').value);
+  if(!name||!(max>0&&valid(max)))return toast('Впиши название и норму');
+  S.ex.push({name,unit:$('nu').value,max,history:[]});save();location.hash='home';
+}
+function backup(){$('bk').value=JSON.stringify(S);$('bk').select()}
+function restore(){
+  try{
+    const d=JSON.parse($('bk').value),p=d.profile;
+    const ok=p&&[p.age,p.h,p.w].every(x=>typeof x==='number'&&x>0)&&Array.isArray(d.ex)&&d.ex.every(e=>typeof e.name==='string'&&typeof e.unit==='string'&&typeof e.max==='number'&&e.max>0&&e.max<100000&&Array.isArray(e.history)&&e.history.every(h=>typeof h.v==='number'&&valid(h.v)&&typeof h.d==='string'));
+    if(!ok)throw 0;S=d;save();location.hash='home';render();toast('Восстановлено');
+  }catch(e){toast('Копия не читается')}
+}
+function render(){
+  clearInterval(timer);timer=null;
+  const [page,k]=location.hash.slice(1).split('-');
+  let html;
+  if(!S.profile)html=profileView();
+  else if(page==='ex'&&S.ex[k])html=exView(+k);
+  else html=({profile:profileView,records:recordsView,add:addView}[page]||homeView)();
+  $('app').innerHTML=html;
+  $('nav').innerHTML=S.profile?[['home','🏠','Главная'],['records','🏅','Рекорды'],['profile','👤','Профиль']].map(n=>`<a href="#${n[0]}" class="${(page||'home')===n[0]?'on':''}"><span>${n[1]}</span>${n[2]}</a>`).join(''):'';
+}
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+render();
+connect();
+</script>
+</body>
+</html>
