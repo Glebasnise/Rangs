@@ -4,10 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d0f16">
-<title>Мои ранги</title>
+<title>Мои Ранги 2.3</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
-<meta name="claude:search" content="Трекер спортивных рангов: вис на турнике, отжимания и другие упражнения. Можно записывать результаты, повышать ранги от бронзы до МАКС, смотреть графики, рекорды и достижения.">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0 auto;max-width:520px;padding:16px 14px 92px;background:#0d0f16;color:#eef0f7;font-family:system-ui,sans-serif}
@@ -51,17 +50,25 @@ body{overflow-x:hidden}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.cal b{font-size:11px;color:#8f96ad}.cal i{font-style:normal;padding:9px 0;border-radius:9px;background:#10131c;font-size:13px}.cal i:empty{background:none}.cal i.on{background:#4ade80;color:#08210f;font-weight:800}.cal i.now{outline:2px solid #fff}
 details.fold>summary{font-weight:700;padding:14px;background:#181b27;border-radius:14px;margin:0 0 10px;color:#eef0f7}
 .grid.tiles{grid-template-columns:repeat(5,1fr);gap:6px}
+
+/* Стили для Компаса v2.3 */
+.compass-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.stat-box { background: #181b27; padding: 10px; border-radius: 12px; text-align: center; }
+.stat-box b { display: block; font-size: 20px; margin-bottom: 4px; }
+.cat-header { font-size: 14px; font-weight: 700; margin: 16px 0 8px; display: flex; align-items: center; gap: 8px; }
+.cat-header span { font-size: 12px; color: #8f96ad; font-weight: 400; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 </style>
 </head>
 <body>
 <div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><div class="load"><i></i></div></div>
 <div id="rest" onclick="stopRest()"></div><div id="fx"></div><div id="app"></div><nav id="nav"></nav><div id="toast"></div>
 <script>
-const KEY='rangi-v1';
+const KEY='rangi-v2.3';
 const RANKS=[['Без ранга','#8a8f99',0],['Бронза','#d8925a',.2],['Серебро','#cfd6df',1/3],['Золото','#f5c542',.5],['Алмаз','#5fd8ff',.7],['Платина','#a8f0dc',.85],['МАКС','#ff4f73',1]];
 const BASE=[['Вис на турнике','сек',60],['Отжимания','раз',40],['Подтягивания','раз',12],['Приседания','раз',60],['Планка','сек',120]];
 const UNITS=['раз','сек','мин','м','кг'];
-let S={profile:null,ex:[]},noSave=false,timer=null,started=0;
+let S={profile:null,ex:[],seasons:[],pass:null},noSave=false,timer=null,started=0;
 try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){noSave=true}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -96,13 +103,13 @@ function factor(p){
   const a=p.age<12?.6:p.age<16?.8:p.age<36?1:p.age<51?.85:.65,b=p.w/((p.h/100)**2);
   return a*(b>30?.7:b>25?.85:b<18.5?.9:1);
 }
-// «лёгкий старт»: бронза уже за 1 повторение
 const EASY=[0,0,.15,.3,.5,.75,1];
 const need=(e,i)=>Math.max(1,Math.ceil(e.max*(e.easy?EASY:RANKS.map(r=>r[2]))[i]));
 const orm=(kg,n)=>n===1?kg:Math.round(kg*(1+n/30)*10)/10;
 const set=(e,h)=>(Number(h.s)>1?fmt(h.s)+' × ':'')+(e.both&&h.n?fmt(h.kg)+' кг × '+fmt(h.n):fmt(h.v)+' '+esc(e.unit));
 function migrate(){
   if(!S.profile||S.v>=5)return;
+  // Миграция старых данных
   if(!(S.v>=4)){
   if(!(S.v>=3)){
   if(!(S.v>=2)){
@@ -160,55 +167,187 @@ function chart(e){
   return `<svg viewBox="0 0 320 150" width="100%"><line x1="10" x2="310" y1="${y(e.max)}" y2="${y(e.max)}" stroke="#ff4f73" stroke-dasharray="5 5"/><text x="12" y="${y(e.max)-4}" fill="#ff4f73" font-size="10">МАКС ${fmt(e.max)}</text><polyline fill="none" stroke="#6f8bff" stroke-width="3" points="${h.map((p,k)=>x(k)+','+y(p.v)).join(' ')}"/>${h.map((p,k)=>`<circle cx="${x(k)}" cy="${y(p.v)}" r="4" fill="#fff"/>`).join('')}</svg><div class="dim">Последние ${h.length} результатов</div>`;
 }
 
+// --- КОМПАС НАВЫКОВ (v2.3) ---
+function getCompassStatus(e){
+  const v=record(e);
+  const maxVal = e.max; 
+  let lastDate = e.history.length ? toDate(e.history[e.history.length-1].d).getTime() : 0;
+  let daysSince = lastDate ? Math.floor((Date.now() - lastDate)/864e5) : 999;
+  
+  let rankIndex = 0;
+  for(let k=1;k<7;k++) if(v>=need(e,k)) rankIndex=k;
+  
+  let pct = maxVal > 0 ? (v / maxVal) * 100 : 0;
+  let category = 'wait'; 
+  
+  if (!e.history.length || daysSince > 14) {
+      category = 'wait';
+  } else if (rankIndex >= 2 || pct > 60) { 
+      category = 'base';
+  } else if (rankIndex === 1 || (pct >= 30 && pct <= 60)) {
+      category = 'growth';
+  } else {
+      category = 'start';
+  }
+  
+  return { cat: category, rankIdx: rankIndex, val: v, pct: Math.min(100, pct), nextNeed: need(e, Math.min(rankIndex+1, 6)) };
+}
+
+function sortExercises(){
+    const order = {'growth':0, 'start':1, 'base':2, 'wait':3};
+    return S.ex.map((e, idx) => ({...e, originalIndex: idx, status: getCompassStatus(e)}))
+        .sort((a, b) => {
+            if (order[a.status.cat] !== order[b.status.cat]) return order[a.status.cat] - order[b.status.cat];
+            return b.status.val - a.status.val; 
+        });
+}
+
+// --- ПАСС И СЕЗОНЫ ---
+function initPass(){
+    if(!S.pass || S.pass.endDate < Date.now()){
+        const startDate = Date.now();
+        const endDate = startDate + (14 * 864e5); 
+        S.pass = {
+            id: Date.now(), start: startDate, end: endDate, level: 1, xp: 0, tasks: generateTasks(), history: []
+        };
+        save();
+    }
+}
+function generateTasks(){
+    const tasks = [];
+    const activeEx = S.ex.filter(e => e.history.length > 0);
+    if(activeEx.length === 0) return tasks;
+    for(let i=0; i<6; i++){
+        const ex = activeEx[Math.floor(Math.random() * activeEx.length)];
+        tasks.push({
+            id: 't'+i+Date.now(), name: `Сделай ${ex.name}`, exName: ex.name,
+            target: Math.max(1, Math.ceil(record(ex) * 0.8)), reward: 15, done: false
+        });
+    }
+    return tasks;
+}
+function addXP(amount){
+    if(!S.pass) initPass();
+    S.pass.xp += amount;
+    const newLevel = Math.floor(S.pass.xp / 100) + 1;
+    if(newLevel > S.pass.level){ S.pass.level = newLevel; toast(`🎉 Уровень Пасса повышен: ${newLevel}!`); }
+    save();
+}
+
 // экраны
 function profileView(){
   const p=S.profile||{};
-  return `<h1>${S.profile?'Профиль':'Добро пожаловать 👋'}</h1>${S.profile?`<button class="sec" style="margin-bottom:12px" onclick="location.hash='log'">📋 Changelog · версия ${LOG[0][0]}</button>`+wardrobe():''}<div class="card"><h2>О тебе</h2>
+  return `<h1>${S.profile?'Профиль':'Добро пожаловать 👋'}</h1>
+  <div class="card"><h2>О тебе</h2>
+  <label>Имя<input id="pname" value="${esc(p.name||'')}"></label>
+  <label>Пол<select id="pgender"><option value="m" ${p.gender==='m'?'selected':''}>Мужской</option><option value="f" ${p.gender==='f'?'selected':''}>Женский</option></select></label>
   <label>Возраст<input id="age" inputmode="numeric" value="${esc(p.age||'')}"></label>
   <label>Рост, см<input id="h" inputmode="decimal" value="${esc(p.h||'')}"></label>
   <label>Вес, кг<input id="w" inputmode="decimal" value="${esc(p.w||'')}"></label>
-  <button onclick="saveProfile()">Сохранить</button></div>`+(S.profile?`<div class="card"><h2>Резервная копия</h2><div class="dim">Сохраняй копию, чтобы не потерять рекорды</div><button onclick="saveFile()">💾 Сохранить в файл</button><label class="file">📂 Восстановить из файла<input type="file" accept=".json,application/json" hidden onchange="loadFile(this)"></label>
-  <button class="sec" onclick="backup()">Показать копию</button><textarea id="bk" rows="4" placeholder="Текст копии"></textarea>
-  <button class="sec" onclick="restore()">Восстановить из текста</button></div>`:`<div class="card"><h2>Есть копия?</h2><textarea id="bk" rows="3" placeholder="Вставь текст копии"></textarea><button class="sec" onclick="restore()">Восстановить</button></div>`);
+  <button onclick="saveProfile()">Сохранить</button></div>
+  <div class="card"><h2>Архив</h2><button class="sec" onclick="exportData()">💾 Скачать полный архив (JSON)</button></div>
+  ${S.profile?`<button class="sec" style="margin-top:12px" onclick="location.hash='log'">📋 Changelog</button>`:''}`;
 }
+
 function homeView(){
-  const st=S.ex.map(status),avg=st.length?st.reduce((a,s)=>a+s.i,0)/st.length:0,o=Math.floor(avg);
-  return `<h1>🏆 Мои ранги</h1>${heroCard()}${backupDue()?'<div class="card">💾 Пора сохранить копию рекордов<button onclick="saveFile()">Сохранить в файл</button></div>':''}${tiles()}${noSave?'<div class="card">⚠️ Этот просмотрщик не сохраняет данные. Открой файл в другом браузере.</div>':''}
-  <div class="card flex">${medal(o,0,86)}<div class="grow"><div class="dim">Общий ранг</div><div class="big" style="color:${RANKS[o][1]}">${RANKS[o][0]}</div>${bar(avg/6*100,RANKS[o][1])}<div class="dim">Пройдено ${Math.round(avg/6*100)}% пути до МАКС</div></div></div>
-  <div class="grid"><div><b>🔥 ${streak()}</b><span class="dim">дней подряд</span></div><div><b>${S.ex.reduce((a,e)=>a+e.history.length,0)}</b><span class="dim">результатов</span></div><div><b>${st.filter(s=>s.i===6).length}/${st.length}</b><span class="dim">на МАКС</span></div></div>`
-  +S.ex.map((e,k)=>{const s=st[k];return `<div class="card flex tap" onclick="location.hash='ex-${k}'">${medal(s.i,s.n,62)}<div class="grow"><h3>${esc(e.name)}</h3><div style="color:${s.color}">${s.name} · рекорд ${fmt(s.v)} ${esc(e.unit)}</div>${bar(s.pct,s.color)}<div class="dim">Ещё ${fmt(s.to-s.v)} ${esc(e.unit)} до «${s.nextName}»</div></div></div>`}).join('')
-  +`<button style="margin-bottom:12px" onclick="location.hash='add'">+ Своё упражнение</button>`
-  +fold('daily','🎁 Ежедневный приз'+(dailyState().done?' · получен':' · забери!'),dailyCard(),!dailyState().done)+fold('task','🗓 Задание недели'+(weekTask().done&&!weekTask().taken?' · забери!':''),taskCard())+fold('aims','🎯 Мои цели',aimsCard());
+  initPass();
+  const sorted = sortExercises();
+  const stats = {base:0, growth:0, start:0, wait:0};
+  sorted.forEach(e => stats[e.status.cat]++);
+  
+  let html = `<h1>${getGreeting()}</h1>`;
+  
+  // Панель Компаса
+  html += `<div class="compass-stats">
+    <div class="stat-box" style="border-left: 4px solid #4ade80"><b style="color:#4ade80">${stats.base}</b><span class="dim">Основа</span></div>
+    <div class="stat-box" style="border-left: 4px solid #f5c542"><b style="color:#f5c542">${stats.growth}</b><span class="dim">Рост</span></div>
+    <div class="stat-box" style="border-left: 4px solid #5fd8ff"><b style="color:#5fd8ff">${stats.start}</b><span class="dim">Старт</span></div>
+    <div class="stat-box" style="border-left: 4px solid #8f96ad"><b style="color:#8f96ad">${stats.wait}</b><span class="dim">Ожидание</span></div>
+  </div>`;
+  
+  const cats = {
+    'growth': {title: '🟡 Зона роста', color: '#f5c542'},
+    'start': {title: '🔵 Точка старта', color: '#5fd8ff'},
+    'base': {title: '🟢 Основа', color: '#4ade80'},
+    'wait': {title: '⚪ В ожидании', color: '#8f96ad'}
+  };
+  
+  let currentCat = '';
+  sorted.forEach((e, i) => {
+    if(e.status.cat !== currentCat){
+        currentCat = e.status.cat;
+        const c = cats[currentCat];
+        html += `<div class="cat-header" style="color:${c.color}">${c.title} <span>(${stats[currentCat]})</span></div>`;
+    }
+    const medalColor = RANKS[e.status.rankIdx][1];
+    html += `<div class="card flex tap" onclick="location.hash='ex-${e.originalIndex}'">
+        <div style="width:40px;height:40px;border-radius:50%;background:${medalColor}22;color:${medalColor};display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:none">
+            ${e.status.rankIdx > 0 ? RANKS[e.status.rankIdx][0][0] : '–'}
+        </div>
+        <div class="grow">
+            <h3>${esc(e.name)}</h3>
+            <div class="dim">Рекорд: ${fmt(e.status.val)} ${esc(e.unit)}</div>
+            ${e.status.cat !== 'wait' ? `<div class="bar" style="margin-top:4px"><i style="width:${e.status.pct}%;background:${medalColor}"></i></div>` : ''}
+        </div>
+    </div>`;
+  });
+  
+  html += `<button style="margin-top:12px" onclick="location.hash='add'">+ Добавить упражнение</button>`;
+  
+  // Виджет Пасса
+  if(S.pass){
+    const progress = (S.pass.xp % 100);
+    html += `<div class="card tap" onclick="location.hash='pass'" style="margin-top:20px;border-color:#f5c542">
+        <div class="flex">
+             <div class="big" style="font-size:20px;color:#f5c542">Ур. ${S.pass.level}</div>
+             <div class="grow">
+                <div class="dim">Спортивный Пасс</div>
+                <div class="bar"><i style="width:${progress}%;background:#f5c542"></i></div>
+             </div>
+        </div>
+    </div>`;
+  }
+  return html;
 }
-const lastKg=e=>[...e.history].reverse().find(x=>x.kg)?.kg||(/жим л[её]жа/i.test(e.name)?19:'');
-function exView(k){
-  const e=S.ex[k],s=status(e),u=esc(e.unit),h=e.history;
-  const steps=[1,2,3,4,5,6].map(i=>[RANKS[i][0],need(e,i),RANKS[i][1]]);
-  for(let n=Math.max(1,s.n-1);n<=s.n+2;n++)steps.push(['МАКС х'+n,plus(e,n),RANKS[6][1]]);
-  const next=steps.findIndex(x=>x[1]>s.v);
-  return `<button class="sec" onclick="location.hash='home'">← Назад</button><h1 style="margin-top:14px">${esc(e.name)}</h1>
-  <div class="card" style="text-align:center">${medal(s.i,s.n,120)}<div class="big" style="color:${s.color}">${s.name}</div><div>${e.both?'Расчётный максимум':'Рекорд'}: <b>${fmt(s.v)} ${u}</b></div>${bar(s.pct,s.color)}<div class="dim">Следующий: «${s.nextName}» — ${fmt(s.to)} ${u}</div></div>
-  ${/жим л[её]жа/i.test(e.name)?'<div class="card">⚠️ Жми только со страховщиком. Начинай с пустого грифа и сначала поставь технику.</div>':''}
-  ${aimOf(e)?`<div class="card"><h2>🎯 Цель</h2>${bar(aimInfo(e).pct,'#f5c542')}<div>${aimInfo(e).text}</div><button class="sec" onclick="removeAim(${k})">Убрать цель</button></div>`:''}
-  ${linkCard(e,k)}${tipsCard(e)}<div class="card"><h2>Новый результат</h2>${e.unit==='сек'||e.unit==='мин'?`<div class="watch" id="watch">0:00.0</div><button id="go" class="sec" onclick="stopwatch(${k})">▶ Секундомер</button>`:''}
-  ${e.both?`<label>Вес штанги, кг<input id="kg" inputmode="decimal" value="${lastKg(e)&&fmt(lastKg(e))}"></label><label>Повторы</label>`:''}
-  <div class="row"><button class="sec" onclick="bump(-1)">−1</button><input id="val" inputmode="decimal" placeholder="${e.both?'раз':u}" value=""><button class="sec" onclick="bump(1)">+1</button></div>
-  <label>Сколько подходов сделано<input id="sets" inputmode="numeric" value="1"></label><button onclick="addResult(${k})">Записать</button>${e.both?`<p class="dim">Ранг считается по расчётному максимуму на 1 повтор (вес и повторы вместе). ${lastKg(e)?`До следующего ранга с ${fmt(lastKg(e))} кг нужно около ${s.to<=lastKg(e)?1:Math.ceil((s.to/lastKg(e)-1)*30)} повторов.`:''}</p>`:''}</div>
-  ${restCard()}
-  <div class="card"><h2>Прогресс</h2>${chart(e)}</div>
-  <div class="card"><h2>Лестница рангов</h2>${steps.map((x,i)=>`<div class="step ${s.v>=x[1]?'':'no'} ${i===next?'now':''}" style="border-color:${x[2]}"><span>${s.v>=x[1]?'✅':'🔒'} ${x[0]}</span><b>${fmt(x[1])} ${u}</b></div>`).join('')}</div>
-  <div class="card"><h2>История</h2>${h.length?h.map((r,j)=>`<div class="flex"><span class="grow">${esc(r.d)} — <b>${set(e,r)}</b></span><button class="sec" style="width:auto" onclick="removeResult(${k},${j})">✕</button></div>`).reverse().join(''):'<div class="dim">Пока пусто</div>'}</div>
-  <div class="card"><h2>Настройки</h2><label>Название<input id="en" value="${esc(e.name)}"></label><label>Норма МАКС, ${u}<input id="em" inputmode="decimal" value="${fmt(e.max)}"></label>
-  <label>Свой титул за МАКС<input id="et" maxlength="30" value="${esc(e.title||'')}" placeholder="${esc(titleName({name:e.name}))}"></label>
-  <button class="sec" onclick="editEx(${k})">Сохранить изменения</button><button class="red" onclick="removeEx(${k})">Удалить упражнение</button></div>`;
+
+function passView(){
+    if(!S.pass) initPass();
+    const p = S.pass;
+    const daysLeft = Math.ceil((p.end - Date.now())/864e5);
+    let html = `<button class="sec" onclick="location.hash='home'">← Назад</button>
+    <h1 style="margin-top:14px">Спортивный Пасс</h1>
+    <div class="card">
+        <div class="flex">
+             <div class="big" style="color:#f5c542">Уровень ${p.level}</div>
+             <div class="dim">Сезон: ${daysLeft} дн.</div>
+        </div>
+        <div class="bar" style="margin-top:10px"><i style="width:${p.xp%100}%;background:#f5c542"></i></div>
+    </div>
+    <h2>Задания на сегодня</h2>`;
+    p.tasks.forEach((t, i) => {
+        html += `<div class="card flex" style="opacity:${t.done?0.5:1}">
+            <div class="grow"><h3>${esc(t.name)}</h3><div class="dim">Цель: ${t.target} • ${t.reward} XP</div></div>
+            ${!t.done ? `<button style="width:auto" onclick="completeTask(${i})">✓</button>` : '<span style="font-size:20px">✅</span>'}
+        </div>`;
+    });
+    return html;
 }
+
+function completeTask(i){
+    if(S.pass.tasks[i].done) return;
+    S.pass.tasks[i].done = true;
+    addXP(S.pass.tasks[i].reward);
+    render();
+    toast(`+${S.pass.tasks[i].reward} XP`);
+}
+
 function recordsView(){
   const st=S.ex.map(status);
   return `<h1>Рекорды</h1><div class="card">${S.ex.map((e,k)=>{const r=e.history.find(h=>h.v===st[k].v);return `<div class="flex" style="margin:8px 0">${medal(st[k].i,st[k].n,40)}<div class="grow">${esc(e.name)}<div class="dim">${r?esc(r.d):'нет записей'}</div></div><b>${fmt(st[k].v)} ${esc(e.unit)}</b></div>`}).join('')}</div>
   ${goalsView()}`;
 }
 function addView(){
-  return `<h1>Новое упражнение</h1><div class="card"><label>Название<input id="nn" maxlength="40" oninput="matchHint()"></label><div id="match"></div><label>Единица<select id="nu">${UNITS.map(u=>`<option>${u}</option>`).join('')}<option value="both">кг × повторы</option></select></label><label>Сколько нужно для МАКС (для «кг × повторы» — в кг)<input id="nm" inputmode="decimal"></label><label>Свой титул за МАКС (можно пусто)<input id="nt" maxlength="30"></label><button onclick="addEx()">Добавить</button><button class="sec" onclick="location.hash='home'">Отмена</button></div><div class="dim">Остальные ранги посчитаются сами</div>`;
+  return `<h1>Новое упражнение</h1><div class="card"><label>Название<input id="nn" maxlength="40" oninput="matchHint()"></label><div id="match"></div><label>Единица<select id="nu">${UNITS.map(u=>`<option>${u}</option>`).join('')}<option value="both">кг × повторы</option></select></label><label>Сколько нужно для МАКС<input id="nm" inputmode="decimal"></label><button onclick="addEx()">Добавить</button></div>`;
 }
 
 // ---------- ежедневные призы и история версий ----------
@@ -229,18 +368,10 @@ function claim(){
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
 const LOG=[
+  ['2.3','15.12.2026',['Компас Навыков: 4 категории состояния','Запись результатов задним числом','Спортивный Пасс с уровнями','Персональное приветствие']],
   ['2.2','14.12.2026',['Книга упражнений: четыре раздела и редкости','Записи открываются за бронзу и дают $','Титулы за полный раздел']],
   ['2.1','14.12.2026',['Задание недели с наградой','Итоги недели','Подсказки по технике','Запись подходов']],
   ['2.0','14.12.2026',['Работает без интернета, свой значок','Копия в файл и напоминание','План тренировки на сегодня','Таймер отдыха','Календарь тренировок','Замеры веса с графиком','Новая, более простая главная']],
-  ['1.9','14.12.2026',['Цели со сроком на главной']],
-  ['1.8','14.12.2026',['Экран загрузки','Анимации при переходе между страницами']],
-  ['1.7','14.12.2026',['Намного больше достижений','Свои достижения с наградой-титулом','Свой титул для упражнения']],
-  ['1.6','14.12.2026',['Валюта теперь называется $','Награды за ранги уменьшены','Удалённый результат больше не оставляет после себя $']],
-  ['1.5','14.12.2026',['Ежедневные призы за 7 дней подряд','Старт с 0','Добавлена история обновлений']],
-  ['1.4','14.12.2026',['Валюта и магазин украшений','Ник, аватарки, рамки и титулы за МАКС']],
-  ['1.3','14.12.2026',['Убран бег без остановки','Свои упражнения «кг × повторы»']],
-  ['1.2','14.12.2026',['Жим лёжа: вес и повторы']],
-  ['1.1','14.12.2026',['Лёгкий старт в отжиманиях и подтягиваниях','МАКС планки 200 сек','Добавлен жим лёжа']],
   ['1.0','13.12.2026',['Ранги, секундомер, графики, рекорды и достижения']]
 ];
 function logView(){
@@ -406,6 +537,12 @@ function saveFile(){
   a.download='rangi-kopiya-'+today()+'.json';document.body.append(a);a.click();a.remove();
   render();toast('Копия сохранена в «Загрузки»');
 }
+function exportData(){
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));
+    a.download='rangi-full-archive-'+today()+'.json';document.body.append(a);a.click();a.remove();
+    toast('Архив скачан');
+}
 async function loadFile(input){
   const f=input.files[0];if(!f)return;
   $('bk').value=await f.text();restore();
@@ -471,7 +608,6 @@ function tipsCard(e){
 // ---------- 2.2: книга упражнений ----------
 const SECTIONS={b:'Своё тело',t:'Турник',s:'Штанга',g:'Гантели'};
 const RARE=[null,['Обычное','#cfd6df',20],['Редкое','#5fd8ff',50],['Эпическое','#c38bff',100],['Легендарное','#f5c542',200]];
-// раздел|название|редкость|замок (0 видно, 1 подсказка, 2 секрет)|единица|МАКС|мышцы|техника|подсказка|другие названия
 const BOOK=`
 b|Отжимания|1|0|раз|40|грудь, трицепс|Тело прямое, локти под 45°, опускайся почти до пола||отжимания от пола
 b|Приседания|1|0|раз|60|ноги, ягодицы|Таз назад, спина ровная, пятки на полу||приседы
@@ -562,7 +698,6 @@ function findSimilar(name){
 }
 const bookOf=e=>findExact(e.name)||(e.bookFor===e.name?BOOK.find(b=>b.id===e.book):null)||null;
 const opened=()=>(S.opened=Array.isArray(S.opened)?S.opened.filter(x=>typeof x==='string'):[]);
-// запись открывается, когда в упражнении есть хотя бы бронза; награда один раз
 function openBook(){
   const got=[],list=opened();
   S.ex.forEach(e=>{const b=bookOf(e);if(b&&status(e).i>=1&&!list.includes(b.name)){list.push(b.name);game().daily+=RARE[b.r][2];got.push(b)}});
@@ -584,7 +719,6 @@ function bookView(sec){
       :mine.has(b.name)?'<div class="dim">Добавлено. Получи бронзу, чтобы открыть</div>'
       :b.lock===1?`<div class="dim">Подсказка: ${b.hint}</div>`:b.lock===2?'<div class="dim">Секрет</div>':''}</div>`}).join('');
 }
-// подсказка при добавлении и на странице упражнения
 function matchHint(){
   const name=$('nn').value,exact=findExact(name),near=exact?null:findSimilar(name);
   $('match').innerHTML=exact?'📖 Есть в книге! Открой её, получив бронзу.':near?`<button class="sec" onclick="useName('${near.id}')">Это «${esc(near.name)}»?</button>`:'';
@@ -622,7 +756,6 @@ function game(){
   g.daily=Number(g.daily)||0;g.chain=Number(g.chain)||0;g.day=typeof g.day==='string'?g.day:'';
   return g;
 }
-// монеты: 100 на старте, 10 за тренировку (упражнение в день), награды за ранги
 function sync(){
   const g=game(),st=S.ex.map(status);
   let sum=0;
@@ -690,8 +823,19 @@ function decorate(){
 }
 
 // действия
+function getGreeting(){
+    if(!S.profile) return "Привет, Атлет";
+    const name = S.profile.name || "Атлет";
+    return `Привет, ${esc(name)}`;
+}
 function saveProfile(){
-  const p={age:num($('age').value),h:num($('h').value),w:num($('w').value)};
+  const p={
+      name:$('pname').value.trim(),
+      gender:$('pgender').value,
+      age:num($('age').value),
+      h:num($('h').value),
+      w:num($('w').value)
+  };
   if(!(p.age>=5&&p.age<=100&&p.h>=80&&p.h<=250&&p.w>=15&&p.w<=300))return toast('Проверь возраст, рост и вес');
   S.profile=p;
   if(!S.ex.length)S.ex=BASE.map(b=>({name:b[0],unit:b[1],base:b[2],history:[]}));
@@ -711,6 +855,19 @@ function addResult(k){
   const e=S.ex[k];let v=num($('val').value),extra={};
   const sn=num($('sets').value);
   if(!(Number.isInteger(sn)&&sn>=1&&sn<=30))return toast('Подходов: от 1 до 30');
+  
+  // Обработка даты (задним числом)
+  let dateInput = $('resDate').value;
+  let resDate;
+  const todayStr = new Date().toISOString().split('T')[0];
+  if(!dateInput || dateInput === todayStr){
+      resDate = today();
+  } else {
+      if(new Date(dateInput) > new Date()) return toast('Нельзя записывать будущие даты');
+      const d = new Date(dateInput);
+      resDate = d.toLocaleDateString('ru-RU');
+  }
+
   if(e.both){
     const kg=num($('kg').value),n=v;
     if(!(kg>0&&kg<=500&&Number.isInteger(n)&&n>=1&&n<=200))return toast('Впиши вес и повторы');
@@ -718,8 +875,17 @@ function addResult(k){
   }
   if(timer)return toast('Сначала останови секундомер');
   if(!valid(v))return toast('Впиши число');
-  const a=status(e),before=doneNames();e.history.push({v,d:today(),...extra,...(sn>1?{s:sn}:{})});const b=status(e);save();const reward=sync();render();
-  const r=reward,won=doneNames().filter(n=>!before.includes(n));toast((b.score>a.score?'🎉 Новый ранг: '+b.name:b.v>a.v?'💪 Новый рекорд!':'Результат записан')+(r.gain?' · +'+r.gain+' $':'')+(aimOf(e)&&a.v<aimOf(e).v&&b.v>=aimOf(e).v?' · 🎯 Цель выполнена!':'')+(r.books.length?' · 📖 Открыто: '+r.books[0].name+' +'+RARE[r.books[0].r][2]+' $':'')+(r.fresh.length?' · Новый титул: '+r.fresh[0]:'')+(won.length?' · 🏅 '+won[0]+(won.length>1?' и ещё '+(won.length-1):''):''));
+  
+  const a=status(e),before=doneNames();
+  e.history.push({v,d:resDate,isBackdate:(resDate!==today()),...extra,...(sn>1?{s:sn}:{})});
+  const b=status(e);save();const reward=sync();render();
+  
+  // Начисление XP (меньше, если задним числом)
+  const daysAgo = Math.floor((Date.now() - toDate(resDate).getTime())/864e5);
+  if(daysAgo <= 30) addXP(daysAgo > 0 ? 5 : 10);
+
+  const r=reward,won=doneNames().filter(n=>!before.includes(n));
+  toast((b.score>a.score?'🎉 Новый ранг: '+b.name:b.v>a.v?'💪 Новый рекорд!':'Результат записан')+(r.gain?' · +'+r.gain+' $':''));
 }
 let armed='';
 function sure(key,msg){if(armed===key){armed='';return true}armed=key;toast(msg||'Нажми ещё раз, чтобы удалить');setTimeout(()=>{if(armed===key)armed=''},3000);return false}
@@ -744,6 +910,37 @@ function restore(){
     if(!ok)throw 0;S=d;save();location.hash='home';render();toast('Восстановлено');
   }catch(e){toast('Копия не читается')}
 }
+
+const lastKg=e=>[...e.history].reverse().find(x=>x.kg)?.kg||(/жим л[её]жа/i.test(e.name)?19:'');
+function exView(k){
+  const e=S.ex[k],s=status(e),u=esc(e.unit),h=e.history;
+  const steps=[1,2,3,4,5,6].map(i=>[RANKS[i][0],need(e,i),RANKS[i][1]]);
+  for(let n=Math.max(1,s.n-1);n<=s.n+2;n++)steps.push(['МАКС х'+n,plus(e,n),RANKS[6][1]]);
+  const next=steps.findIndex(x=>x[1]>s.v);
+  
+  // Дата по умолчанию - сегодня
+  const todayISO = new Date().toISOString().split('T')[0];
+
+  return `<button class="sec" onclick="location.hash='home'">← Назад</button><h1 style="margin-top:14px">${esc(e.name)}</h1>
+  <div class="card" style="text-align:center">${medal(s.i,s.n,120)}<div class="big" style="color:${s.color}">${s.name}</div><div>${e.both?'Расчётный максимум':'Рекорд'}: <b>${fmt(s.v)} ${u}</b></div>${bar(s.pct,s.color)}<div class="dim">Следующий: «${s.nextName}» — ${fmt(s.to)} ${u}</div></div>
+  ${/жим л[её]жа/i.test(e.name)?'<div class="card">⚠️ Жми только со страховщиком. Начинай с пустого грифа и сначала поставь технику.</div>':''}
+  ${aimOf(e)?`<div class="card"><h2>🎯 Цель</h2>${bar(aimInfo(e).pct,'#f5c542')}<div>${aimInfo(e).text}</div><button class="sec" onclick="removeAim(${k})">Убрать цель</button></div>`:''}
+  ${linkCard(e,k)}${tipsCard(e)}<div class="card"><h2>Новый результат</h2>${e.unit==='сек'||e.unit==='мин'?`<div class="watch" id="watch">0:00.0</div><button id="go" class="sec" onclick="stopwatch(${k})">▶ Секундомер</button>`:''}
+  ${e.both?`<label>Вес штанги, кг<input id="kg" inputmode="decimal" value="${lastKg(e)&&fmt(lastKg(e))}"></label><label>Повторы</label>`:''}
+  <div class="row"><button class="sec" onclick="bump(-1)">−1</button><input id="val" inputmode="decimal" placeholder="${e.both?'раз':u}" value=""><button class="sec" onclick="bump(1)">+1</button></div>
+  <label>Сколько подходов сделано<input id="sets" inputmode="numeric" value="1"></label>
+  <label>Дата выполнения<input type="date" id="resDate" value="${todayISO}" max="${todayISO}"></label>
+  <div class="dim" style="font-size:11px;margin-bottom:8px">Если выбрать прошлую дату, стрик не прервется, но XP будет меньше.</div>
+  <button onclick="addResult(${k})">Записать</button>${e.both?`<p class="dim">Ранг считается по расчётному максимуму на 1 повтор (вес и повторы вместе). ${lastKg(e)?`До следующего ранга с ${fmt(lastKg(e))} кг нужно около ${s.to<=lastKg(e)?1:Math.ceil((s.to/lastKg(e)-1)*30)} повторов.`:''}</p>`:''}</div>
+  ${restCard()}
+  <div class="card"><h2>Прогресс</h2>${chart(e)}</div>
+  <div class="card"><h2>Лестница рангов</h2>${steps.map((x,i)=>`<div class="step ${s.v>=x[1]?'':'no'} ${i===next?'now':''}" style="border-color:${x[2]}"><span>${s.v>=x[1]?'✅':'🔒'} ${x[0]}</span><b>${fmt(x[1])} ${u}</b></div>`).join('')}</div>
+  <div class="card"><h2>История</h2>${h.length?h.map((r,j)=>`<div class="flex"><span class="grow">${esc(r.d)} ${r.isBackdate?'🕰️':''} — <b>${set(e,r)}</b></span><button class="sec" style="width:auto" onclick="removeResult(${k},${j})">✕</button></div>`).reverse().join(''):'<div class="dim">Пока пусто</div>'}</div>
+  <div class="card"><h2>Настройки</h2><label>Название<input id="en" value="${esc(e.name)}"></label><label>Норма МАКС, ${u}<input id="em" inputmode="decimal" value="${fmt(e.max)}"></label>
+  <label>Свой титул за МАКС<input id="et" maxlength="30" value="${esc(e.title||'')}" placeholder="${esc(titleName({name:e.name}))}"></label>
+  <button class="sec" onclick="editEx(${k})">Сохранить изменения</button><button class="red" onclick="removeEx(${k})">Удалить упражнение</button></div>`;
+}
+
 function render(){
   migrate();if(S.profile){ids();if(!weights().length){S.weights=[{d:today(),w:S.profile.w}];keep()}sync()}decorate();clearInterval(timer);timer=null;
   const [page,k]=location.hash.slice(1).split('-');
@@ -757,9 +954,10 @@ function render(){
   else if(page==='weight')html=weightView();
   else if(page==='log')html=logView();
   else if(page==='shop')html=shopView(k);
+  else if(page==='pass')html=passView();
   else html=({profile:profileView,records:recordsView,add:addView}[page]||homeView)();
   $('app').innerHTML=html;
-  $('nav').innerHTML=S.profile?[['home','🏠','Главная'],['records','🏅','Рекорды'],['shop','🛒','Магазин'],['profile','👤','Профиль']].map(n=>`<a href="#${n[0]}" class="${(page||'home')===n[0]?'on':''}"><span>${n[1]}</span>${n[2]}</a>`).join(''):'';
+  $('nav').innerHTML=S.profile?[['home','🏠','Главная'],['pass','🎫','Пасс'],['records','🏅','Рекорды'],['shop','🛒','Магазин'],['profile','👤','Профиль']].map(n=>`<a href="#${n[0]}" class="${(page||'home')===n[0]?'on':''}"><span>${n[1]}</span>${n[2]}</a>`).join(''):'';
 }
 // анимации перелистывания: направление зависит от порядка вкладок
 const ORDER={home:0,records:1,shop:2,profile:3};
