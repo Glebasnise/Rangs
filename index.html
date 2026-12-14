@@ -74,8 +74,12 @@ function factor(p){
 // «лёгкий старт»: бронза уже за 1 повторение
 const EASY=[0,0,.15,.3,.5,.75,1];
 const need=(e,i)=>Math.max(1,Math.ceil(e.max*(e.easy?EASY:RANKS.map(r=>r[2]))[i]));
+const orm=(kg,n)=>n===1?kg:Math.round(kg*(1+n/30)*10)/10;
+const set=(e,h)=>e.both&&h.n?fmt(h.kg)+' кг × '+fmt(h.n):fmt(h.v)+' '+esc(e.unit);
 function migrate(){
-  if(!S.profile||S.v>=2)return;
+  if(!S.profile||S.v>=4)return;
+  if(!(S.v>=3)){
+  if(!(S.v>=2)){
   S.ex.forEach(e=>{
     if(e.name==='Отжимания'||e.name==='Подтягивания')e.easy=true;
     if(e.name==='Планка'){e.max=200;e.manual=true}
@@ -84,7 +88,17 @@ function migrate(){
     const p=S.profile,max=Math.max(20,Math.round(p.w*(p.age<16?.6:1)/5)*5);
     S.ex.push({name:'Жим лёжа',unit:'кг',max,history:[]});
   }
-  S.v=2;keep();
+  }
+  const bench={name:'Жим лёжа 19 кг',unit:'раз',max:40,easy:true,history:[]};
+  const k=S.ex.findIndex(e=>/жим л[её]жа/i.test(e.name)&&e.unit==='кг');
+  if(k>=0&&!S.ex[k].history.length)S.ex[k]=bench;else S.ex.push(bench);
+  }
+  const all=S.ex.filter(e=>/жим л[её]жа/i.test(e.name));
+  const p=S.profile,bench={name:'Жим лёжа',unit:'кг',both:true,manual:true,max:Math.max(20,Math.round(p.w*(p.age<16?.6:1)/5)*5),
+    history:all.flatMap(e=>e.history.map(h=>e.unit==='раз'&&h.v>=1?{v:orm(19,h.v),kg:19,n:h.v,d:h.d}:h))};
+  const at=all.length?S.ex.indexOf(all[0]):S.ex.length;
+  S.ex=S.ex.filter(e=>!all.includes(e));S.ex.splice(at,0,bench);
+  S.v=4;keep();
 }
 const plus=(e,n)=>Math.ceil(e.max*(1+.25*n));
 const record=e=>e.history.reduce((m,h)=>Math.max(m,h.v),0);
@@ -143,14 +157,15 @@ function exView(k){
   for(let n=Math.max(1,s.n-1);n<=s.n+2;n++)steps.push(['МАКС х'+n,plus(e,n),RANKS[6][1]]);
   const next=steps.findIndex(x=>x[1]>s.v);
   return `<button class="sec" onclick="location.hash='home'">← Назад</button><h1 style="margin-top:14px">${esc(e.name)}</h1>
-  <div class="card" style="text-align:center">${medal(s.i,s.n,120)}<div class="big" style="color:${s.color}">${s.name}</div><div>Рекорд: <b>${fmt(s.v)} ${u}</b></div>${bar(s.pct,s.color)}<div class="dim">Следующий: «${s.nextName}» — ${fmt(s.to)} ${u}</div></div>
+  <div class="card" style="text-align:center">${medal(s.i,s.n,120)}<div class="big" style="color:${s.color}">${s.name}</div><div>${e.both?'Расчётный максимум':'Рекорд'}: <b>${fmt(s.v)} ${u}</b></div>${bar(s.pct,s.color)}<div class="dim">Следующий: «${s.nextName}» — ${fmt(s.to)} ${u}</div></div>
   ${/жим л[её]жа/i.test(e.name)?'<div class="card">⚠️ Жми только со страховщиком. Начинай с пустого грифа и сначала поставь технику.</div>':''}
   <div class="card"><h2>Новый результат</h2>${e.unit==='сек'||e.unit==='мин'?`<div class="watch" id="watch">0:00.0</div><button id="go" class="sec" onclick="stopwatch(${k})">▶ Секундомер</button>`:''}
-  <div class="row"><button class="sec" onclick="bump(-1)">−1</button><input id="val" inputmode="decimal" placeholder="${u}" value=""><button class="sec" onclick="bump(1)">+1</button></div>
-  <button onclick="addResult(${k})">Записать</button></div>
+  ${e.both?`<label>Вес штанги, кг<input id="kg" inputmode="decimal" value="${fmt([...h].reverse().find(x=>x.kg)?.kg||19)}"></label><label>Повторы</label>`:''}
+  <div class="row"><button class="sec" onclick="bump(-1)">−1</button><input id="val" inputmode="decimal" placeholder="${e.both?'раз':u}" value=""><button class="sec" onclick="bump(1)">+1</button></div>
+  <button onclick="addResult(${k})">Записать</button>${e.both?`<p class="dim">Ранг считается по расчётному максимуму на 1 повтор (вес и повторы вместе). До следующего ранга с 19 кг нужно около ${Math.max(1,Math.ceil((s.to/19-1)*30))} повторов, с большим весом меньше.</p>`:''}</div>
   <div class="card"><h2>Прогресс</h2>${chart(e)}</div>
   <div class="card"><h2>Лестница рангов</h2>${steps.map((x,i)=>`<div class="step ${s.v>=x[1]?'':'no'} ${i===next?'now':''}" style="border-color:${x[2]}"><span>${s.v>=x[1]?'✅':'🔒'} ${x[0]}</span><b>${fmt(x[1])} ${u}</b></div>`).join('')}</div>
-  <div class="card"><h2>История</h2>${h.length?h.map((r,j)=>`<div class="flex"><span class="grow">${esc(r.d)} — <b>${fmt(r.v)} ${u}</b></span><button class="sec" style="width:auto" onclick="removeResult(${k},${j})">✕</button></div>`).reverse().join(''):'<div class="dim">Пока пусто</div>'}</div>
+  <div class="card"><h2>История</h2>${h.length?h.map((r,j)=>`<div class="flex"><span class="grow">${esc(r.d)} — <b>${set(e,r)}</b></span><button class="sec" style="width:auto" onclick="removeResult(${k},${j})">✕</button></div>`).reverse().join(''):'<div class="dim">Пока пусто</div>'}</div>
   <div class="card"><h2>Настройки</h2><label>Название<input id="en" value="${esc(e.name)}"></label><label>Норма МАКС, ${u}<input id="em" inputmode="decimal" value="${fmt(e.max)}"></label>
   <button class="sec" onclick="editEx(${k})">Сохранить изменения</button><button class="red" onclick="removeEx(${k})">Удалить упражнение</button></div>`;
 }
@@ -183,10 +198,15 @@ function stopwatch(k){
   timer=setInterval(()=>{const t=(Date.now()-started)/1000;$('watch').textContent=Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0')},100);
 }
 function addResult(k){
-  const e=S.ex[k],v=num($('val').value);
+  const e=S.ex[k];let v=num($('val').value),extra={};
+  if(e.both){
+    const kg=num($('kg').value),n=v;
+    if(!(kg>0&&kg<=500&&Number.isInteger(n)&&n>=1&&n<=200))return toast('Впиши вес и повторы');
+    v=orm(kg,n);extra={kg,n};
+  }
   if(timer)return toast('Сначала останови секундомер');
   if(!valid(v))return toast('Впиши число');
-  const a=status(e);e.history.push({v,d:today()});const b=status(e);save();render();
+  const a=status(e);e.history.push({v,d:today(),...extra});const b=status(e);save();render();
   toast(b.score>a.score?'🎉 Новый ранг: '+b.name:b.v>a.v?'💪 Новый рекорд!':'Результат записан');
 }
 let armed='';
