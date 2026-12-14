@@ -71,7 +71,21 @@ function factor(p){
   const a=p.age<12?.6:p.age<16?.8:p.age<36?1:p.age<51?.85:.65,b=p.w/((p.h/100)**2);
   return a*(b>30?.7:b>25?.85:b<18.5?.9:1);
 }
-const need=(e,i)=>Math.max(1,Math.ceil(e.max*RANKS[i][2]));
+// «лёгкий старт»: бронза уже за 1 повторение
+const EASY=[0,0,.15,.3,.5,.75,1];
+const need=(e,i)=>Math.max(1,Math.ceil(e.max*(e.easy?EASY:RANKS.map(r=>r[2]))[i]));
+function migrate(){
+  if(!S.profile||S.v>=2)return;
+  S.ex.forEach(e=>{
+    if(e.name==='Отжимания'||e.name==='Подтягивания')e.easy=true;
+    if(e.name==='Планка'){e.max=200;e.manual=true}
+  });
+  if(!S.ex.some(e=>/жим л[её]жа/i.test(e.name))){
+    const p=S.profile,max=Math.max(20,Math.round(p.w*(p.age<16?.6:1)/5)*5);
+    S.ex.push({name:'Жим лёжа',unit:'кг',max,history:[]});
+  }
+  S.v=2;keep();
+}
 const plus=(e,n)=>Math.ceil(e.max*(1+.25*n));
 const record=e=>e.history.reduce((m,h)=>Math.max(m,h.v),0);
 function status(e){
@@ -130,6 +144,7 @@ function exView(k){
   const next=steps.findIndex(x=>x[1]>s.v);
   return `<button class="sec" onclick="location.hash='home'">← Назад</button><h1 style="margin-top:14px">${esc(e.name)}</h1>
   <div class="card" style="text-align:center">${medal(s.i,s.n,120)}<div class="big" style="color:${s.color}">${s.name}</div><div>Рекорд: <b>${fmt(s.v)} ${u}</b></div>${bar(s.pct,s.color)}<div class="dim">Следующий: «${s.nextName}» — ${fmt(s.to)} ${u}</div></div>
+  ${/жим л[её]жа/i.test(e.name)?'<div class="card">⚠️ Жми только со страховщиком. Начинай с пустого грифа и сначала поставь технику.</div>':''}
   <div class="card"><h2>Новый результат</h2>${e.unit==='сек'||e.unit==='мин'?`<div class="watch" id="watch">0:00.0</div><button id="go" class="sec" onclick="stopwatch(${k})">▶ Секундомер</button>`:''}
   <div class="row"><button class="sec" onclick="bump(-1)">−1</button><input id="val" inputmode="decimal" placeholder="${u}" value=""><button class="sec" onclick="bump(1)">+1</button></div>
   <button onclick="addResult(${k})">Записать</button></div>
@@ -198,7 +213,7 @@ function restore(){
   }catch(e){toast('Копия не читается')}
 }
 function render(){
-  clearInterval(timer);timer=null;
+  migrate();clearInterval(timer);timer=null;
   const [page,k]=location.hash.slice(1).split('-');
   let html;
   if(!S.profile)html=profileView();
