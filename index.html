@@ -56,7 +56,7 @@ details.fold>summary{font-weight:700;padding:14px;background:#181b27;border-radi
 <div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><div class="load"><i></i></div></div>
 <div id="rest" onclick="stopRest()"></div><div id="fx"></div><div id="app"></div><nav id="nav"></nav><div id="toast"></div>
 <script>
-const KEY='rangi-v2.4';
+const KEY='rangi-v1';
 const RANKS=[['Без ранга','#8a8f99',0],['Бронза','#d8925a',.2],['Серебро','#cfd6df',1/3],['Золото','#f5c542',.5],['Алмаз','#5fd8ff',.7],['Платина','#a8f0dc',.85],['МАКС','#ff4f73',1]];
 const BASE=[['Вис на турнике','сек',60],['Отжимания','раз',40],['Подтягивания','раз',12],['Приседания','раз',60],['Планка','сек',120]];
 const UNITS=['раз','сек','мин','м','кг'];
@@ -95,6 +95,7 @@ function factor(p){
   const a=p.age<12?.6:p.age<16?.8:p.age<36?1:p.age<51?.85:.65,b=p.w/((p.h/100)**2);
   return a*(b>30?.7:b>25?.85:b<18.5?.9:1);
 }
+// «лёгкий старт»: бронза уже за 1 повторение
 const EASY=[0,0,.15,.3,.5,.75,1];
 const need=(e,i)=>Math.max(1,Math.ceil(e.max*(e.easy?EASY:RANKS.map(r=>r[2]))[i]));
 const orm=(kg,n)=>n===1?kg:Math.round(kg*(1+n/30)*10)/10;
@@ -161,55 +162,14 @@ function chart(e){
 // экраны
 function profileView(){
   const p=S.profile||{};
-  return `<h1>${S.profile?'Профиль':'Добро пожаловать 👋'}</h1>${S.profile?`<button class="sec" style="margin-bottom:12px" onclick="location.hash='log'">📋 Changelog · версия ${LOG[0][0]}</button>`:''}
-  <div class="card"><h2>О тебе</h2>
+  return `<h1>${S.profile?'Профиль':'Добро пожаловать 👋'}</h1>${S.profile?`<button class="sec" style="margin-bottom:12px" onclick="location.hash='log'">📋 Changelog · версия ${LOG[0][0]}</button>`+wardrobe():''}<div class="card"><h2>О тебе</h2>
   <label>Возраст<input id="age" inputmode="numeric" value="${esc(p.age||'')}"></label>
   <label>Рост, см<input id="h" inputmode="decimal" value="${esc(p.h||'')}"></label>
   <label>Вес, кг<input id="w" inputmode="decimal" value="${esc(p.w||'')}"></label>
-  <button onclick="saveProfile()">Сохранить</button></div>
-  <div class="card tap" onclick="location.hash='inventory'"><h2>🎒 Инвентарь</h2><div class="dim">Нажми, чтобы открыть</div></div>
-  `+(S.profile?`<div class="card"><h2>Резервная копия</h2><div class="dim">Сохраняй копию, чтобы не потерять рекорды</div><button onclick="saveFile()">💾 Сохранить в файл</button><label class="file">📂 Восстановить из файла<input type="file" accept=".json,application/json" hidden onchange="loadFile(this)"></label>
+  <button onclick="saveProfile()">Сохранить</button></div>`+(S.profile?`<div class="card"><h2>Резервная копия</h2><div class="dim">Сохраняй копию, чтобы не потерять рекорды</div><button onclick="saveFile()">💾 Сохранить в файл</button><label class="file">📂 Восстановить из файла<input type="file" accept=".json,application/json" hidden onchange="loadFile(this)"></label>
   <button class="sec" onclick="backup()">Показать копию</button><textarea id="bk" rows="4" placeholder="Текст копии"></textarea>
   <button class="sec" onclick="restore()">Восстановить из текста</button></div>`:`<div class="card"><h2>Есть копия?</h2><textarea id="bk" rows="3" placeholder="Вставь текст копии"></textarea><button class="sec" onclick="restore()">Восстановить</button></div>`);
 }
-
-function inventoryView(){
-    const g=game();
-    const ownedItems = g.owned.map(id => ITEMS[id]).filter(i=>i);
-    
-    let html = `<button class="sec" onclick="location.hash='profile'">← Назад</button><h1 style="margin-top:14px">Инвентарь</h1>
-    <div class="dim" style="margin-bottom:12px">Куплено и получено: ${ownedItems.length}</div>
-    <div class="shop">`;
-    
-    if(ownedItems.length === 0) html += `<div class="dim" style="grid-column:1/-1;text-align:center;padding:20px">Пусто... Купи что-нибудь в магазине!</div>`;
-    
-    ownedItems.forEach(i => {
-        const isEquipped = g.use[i.cat] === i.id;
-        html += `<div class="card tap" onclick="equipItem('${i.id}')">
-            <div class="pv" style="${i.cat==='avatar'?'font-size:36px':i.cat==='color'?`font-size:22px;font-weight:800;<span style="${i.value}">${esc(g.nick)}</span>`:i.cat==='fx'?'font-size:34px':''}">
-                ${i.cat==='avatar'?i.value:i.cat==='frame'?avatar('🙂',i.value,50):i.cat==='bg'?'🖼️':i.cat==='card'?'🃏':i.cat==='color'?`<span style="${i.value}">Aa</span>`:i.cat==='fx'?i.value:'?'}
-            </div>
-            <div class="dim">${i.name}</div>
-            <button class="${isEquipped?'red':'sec'}" style="margin-top:8px">${isEquipped?'Снять':'Надеть'}</button>
-        </div>`;
-    });
-    
-    html += `</div>`;
-    return html;
-}
-
-function equipItem(id){
-    const i = ITEMS[id];
-    if(!i) return;
-    const g = game();
-    if(g.use[i.cat] === id){
-        delete g.use[i.cat]; // Снять
-    } else {
-        g.use[i.cat] = id; // Надеть
-    }
-    save(); render();
-}
-
 function homeView(){
   const st=S.ex.map(status),avg=st.length?st.reduce((a,s)=>a+s.i,0)/st.length:0,o=Math.floor(avg);
   return `<h1>🏆 Мои ранги</h1>${heroCard()}${backupDue()?'<div class="card">💾 Пора сохранить копию рекордов<button onclick="saveFile()">Сохранить в файл</button></div>':''}${tiles()}${noSave?'<div class="card">⚠️ Этот просмотрщик не сохраняет данные. Открой файл в другом браузере.</div>':''}
@@ -268,11 +228,18 @@ function claim(){
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
 const LOG=[
-  ['2.4','15.12.2026',['Пасс на 2 месяца вперёд с уникальными наградами','Инвентарь для управления вещами','Праздничные эффекты (Новый год/Лето)','Возможность снять титул']],
-  ['2.3','15.12.2026',['Компас Навыков: 4 категории состояния','Запись результатов задним числом','Спортивный Пасс с уровнями','Персональное приветствие']],
   ['2.2','14.12.2026',['Книга упражнений: четыре раздела и редкости','Записи открываются за бронзу и дают $','Титулы за полный раздел']],
   ['2.1','14.12.2026',['Задание недели с наградой','Итоги недели','Подсказки по технике','Запись подходов']],
   ['2.0','14.12.2026',['Работает без интернета, свой значок','Копия в файл и напоминание','План тренировки на сегодня','Таймер отдыха','Календарь тренировок','Замеры веса с графиком','Новая, более простая главная']],
+  ['1.9','14.12.2026',['Цели со сроком на главной']],
+  ['1.8','14.12.2026',['Экран загрузки','Анимации при переходе между страницами']],
+  ['1.7','14.12.2026',['Намного больше достижений','Свои достижения с наградой-титулом','Свой титул для упражнения']],
+  ['1.6','14.12.2026',['Валюта теперь называется $','Награды за ранги уменьшены','Удалённый результат больше не оставляет после себя $']],
+  ['1.5','14.12.2026',['Ежедневные призы за 7 дней подряд','Старт с 0','Добавлена история обновлений']],
+  ['1.4','14.12.2026',['Валюта и магазин украшений','Ник, аватарки, рамки и титулы за МАКС']],
+  ['1.3','14.12.2026',['Убран бег без остановки','Свои упражнения «кг × повторы»']],
+  ['1.2','14.12.2026',['Жим лёжа: вес и повторы']],
+  ['1.1','14.12.2026',['Лёгкий старт в отжиманиях и подтягиваниях','МАКС планки 200 сек','Добавлен жим лёжа']],
   ['1.0','13.12.2026',['Ранги, секундомер, графики, рекорды и достижения']]
 ];
 function logView(){
@@ -503,6 +470,7 @@ function tipsCard(e){
 // ---------- 2.2: книга упражнений ----------
 const SECTIONS={b:'Своё тело',t:'Турник',s:'Штанга',g:'Гантели'};
 const RARE=[null,['Обычное','#cfd6df',20],['Редкое','#5fd8ff',50],['Эпическое','#c38bff',100],['Легендарное','#f5c542',200]];
+// раздел|название|редкость|замок (0 видно, 1 подсказка, 2 секрет)|единица|МАКС|мышцы|техника|подсказка|другие названия
 const BOOK=`
 b|Отжимания|1|0|раз|40|грудь, трицепс|Тело прямое, локти под 45°, опускайся почти до пола||отжимания от пола
 b|Приседания|1|0|раз|60|ноги, ягодицы|Таз назад, спина ровная, пятки на полу||приседы
@@ -593,6 +561,7 @@ function findSimilar(name){
 }
 const bookOf=e=>findExact(e.name)||(e.bookFor===e.name?BOOK.find(b=>b.id===e.book):null)||null;
 const opened=()=>(S.opened=Array.isArray(S.opened)?S.opened.filter(x=>typeof x==='string'):[]);
+// запись открывается, когда в упражнении есть хотя бы бронза; награда один раз
 function openBook(){
   const got=[],list=opened();
   S.ex.forEach(e=>{const b=bookOf(e);if(b&&status(e).i>=1&&!list.includes(b.name)){list.push(b.name);game().daily+=RARE[b.r][2];got.push(b)}});
@@ -614,6 +583,7 @@ function bookView(sec){
       :mine.has(b.name)?'<div class="dim">Добавлено. Получи бронзу, чтобы открыть</div>'
       :b.lock===1?`<div class="dim">Подсказка: ${b.hint}</div>`:b.lock===2?'<div class="dim">Секрет</div>':''}</div>`}).join('');
 }
+// подсказка при добавлении и на странице упражнения
 function matchHint(){
   const name=$('nn').value,exact=findExact(name),near=exact?null:findSimilar(name);
   $('match').innerHTML=exact?'📖 Есть в книге! Открой её, получив бронзу.':near?`<button class="sec" onclick="useName('${near.id}')">Это «${esc(near.name)}»?</button>`:'';
@@ -651,6 +621,7 @@ function game(){
   g.daily=Number(g.daily)||0;g.chain=Number(g.chain)||0;g.day=typeof g.day==='string'?g.day:'';
   return g;
 }
+// монеты: 100 на старте, 10 за тренировку (упражнение в день), награды за ранги
 function sync(){
   const g=game(),st=S.ex.map(status);
   let sum=0;
@@ -709,6 +680,7 @@ function buy(id){
 function saveNick(){const n=$('nick').value.trim();if(!n)return toast('Впиши ник');game().nick=n;save();render();toast('Сохранено')}
 function wearTitle(k){
   const g=game();
+  // Если кликнули на уже активный титул - снимаем его
   if(g.titles[k] === g.use.title){
     delete g.use.title;
     toast('Титул снят');
@@ -722,12 +694,15 @@ function decorate(){
   document.body.style.background=worn('bg').value+' fixed';
   document.documentElement.style.setProperty('--card',worn('card').value);
   
+  // Логика праздничных эффектов
   const now = new Date();
-  const m = now.getMonth()+1; 
+  const m = now.getMonth()+1; // 1-12
   const d = now.getDate();
   let holidayFx = '';
   
+  // Новый год (31 дек - 10 янв)
   if((m===12 && d>=31) || (m===1 && d<=10)) holidayFx = '❄';
+  // ДР / Лето (31 мая - 10 июня)
   if((m===5 && d===31) || (m===6 && d<=10)) holidayFx = '🎉';
 
   const f = worn('fx').value || holidayFx;
@@ -822,56 +797,22 @@ function addXP(amount){
     if(newLevel > S.pass.level){ S.pass.level = newLevel; toast(`🎉 Уровень Пасса повышен: ${newLevel}!`); }
     save();
 }
-
-// Генерация наград для пасса (3 сезона вперед)
-function getPassRewards(seasonIndex){
-    // seasonIndex: 0 = текущий, 1 = следующий, 2 = через один
-    const titles = ["Сезонный Боец", "Легенда Пасса", "Железный Воин"];
-    const avatars = ["😎", "🥷", "🦹"];
-    const fxs = ["🔥", "⚡", "🌟"];
-    
-    const rewards = [];
-    for(let l=1; l<=30; l++){
-        let reward = { level: l, type: 'money', val: 5, label: '5 $' };
-        
-        if(l === 10) {
-            const id = 'avatar'+(Math.floor(Math.random()*10)); // Random avatar ID
-            reward = { level: l, type: 'item', val: id, label: 'Аватарка' };
-        } else if(l === 20) {
-            const id = 'fx'+(Math.floor(Math.random()*5)+1); // Random FX ID
-            reward = { level: l, type: 'item', val: id, label: 'Эффект' };
-        } else if(l === 30) {
-            reward = { level: l, type: 'title', val: titles[seasonIndex] || "Герой", label: 'Титул' };
-        }
-        rewards.push(reward);
-    }
-    return rewards;
-}
-
 function passView(){
     initPass();
     if(!S.pass) return '';
     const p = S.pass;
     const daysLeft = Math.ceil((p.end - Date.now())/864e5);
     
-    // Определяем, какой это сезон по счету (примерно)
-    const seasonIdx = Math.floor((Date.now() - 1797262258808) / (14*864e5)) % 3; 
-    const rewards = getPassRewards(seasonIdx);
-    
+    // Генерация наград (каждые 5 уровней)
     let rewardsHtml = '';
-    rewards.forEach(r => {
-        const isReached = r.level <= p.level;
-        let icon = '💰';
-        if(r.type === 'item') icon = '🎁';
-        if(r.type === 'title') icon = '👑';
-        
+    for(let l=1; l<=Math.max(p.level+5, 10); l++){
+        const isReached = l <= p.level;
+        const isReward = l % 5 === 0;
+        const rewardText = isReward ? `🎁 Награда ${l*10}$` : `${l*10} XP`;
         rewardsHtml += `<div class="step ${isReached?'':'no'}" style="border-color:${isReached?'#4ade80':'#333'}">
-            <span>Уровень ${r.level}</span><b>${icon} ${r.label}</b>
+            <span>Уровень ${l}</span><b>${rewardText}</b>
         </div>`;
-    });
-    
-    // Заглушка для будущих сезонов
-    const futureMsg = `<div class="card" style="margin-top:20px;text-align:center;border-style:dashed"><div class="dim">Следующий пасс в след. обновлении!</div></div>`;
+    }
 
     let html = `<button class="sec" onclick="location.hash='home'">← Назад</button>
     <h1 style="margin-top:14px">Спортивный Пасс</h1>
@@ -890,7 +831,7 @@ function passView(){
         </div>`;
     });
     
-    html += `<h2 style="margin-top:20px">Награды сезона</h2>${rewardsHtml}${futureMsg}`;
+    html += `<h2 style="margin-top:20px">Награды сезона</h2>${rewardsHtml}`;
     return html;
 }
 function completeTask(i){
@@ -905,20 +846,21 @@ function completeTask(i){
 function checkDailyEvent(){
     const lastEvent = localStorage.getItem('lastEventDate');
     const todayStr = today();
-    if(lastEvent === todayStr) return; 
+    if(lastEvent === todayStr) return; // Уже было сегодня
     
+    // 15% шанс события
     if(Math.random() < 0.15){
         const activeEx = S.ex.filter(e => e.history.length > 0);
         if(activeEx.length > 0){
             const ex = activeEx[Math.floor(Math.random() * activeEx.length)];
             const isBoth = ex.both;
-            const val = isBoth ? (Math.floor(Math.random()*3)+1)*5 : (Math.floor(Math.random()*3)+1)*10; 
+            const val = isBoth ? (Math.floor(Math.random()*3)+1)*5 : (Math.floor(Math.random()*3)+1)*10; // 5,10,15 кг или 10,20,30 раз
             const unit = isBoth ? 'кг' : ex.unit;
             
             S.dailyEvent = {
                 name: ex.name,
                 desc: `Сделай ${val} ${unit}`,
-                reward: 50, 
+                reward: 50, // $
                 done: false
             };
             localStorage.setItem('lastEventDate', todayStr);
@@ -935,7 +877,7 @@ function render(){
       ids();
       if(!weights().length){S.weights=[{d:today(),w:S.profile.w}];keep()}
       sync();
-      checkDailyEvent(); 
+      checkDailyEvent(); // Проверка события при рендере
   }
   decorate();
   clearInterval(timer);timer=null;
@@ -951,10 +893,10 @@ function render(){
   else if(page==='log')html=logView();
   else if(page==='shop')html=shopView(k);
   else if(page==='pass')html=passView(); 
-  else if(page==='inventory')html=inventoryView();
   else html=({profile:profileView,records:recordsView,add:addView}[page]||homeView)();
   
-  if(S.dailyEvent && !S.dailyEvent.done && page !== 'pass' && page !== 'inventory'){
+  // Добавляем баннер события дня если есть
+  if(S.dailyEvent && !S.dailyEvent.done && page !== 'pass'){
       html = `<div class="card tap" style="border-color:#ff4f73;background:linear-gradient(160deg,#3a1d25,#161924)" onclick="claimEvent()">
           <h2>🎲 Событие дня!</h2>
           <div><b>${esc(S.dailyEvent.name)}</b>: ${esc(S.dailyEvent.desc)}</div>
@@ -976,7 +918,7 @@ function claimEvent(){
     }
 }
 
-// анимации перелистывания
+// анимации перелистывания: направление зависит от порядка вкладок
 const ORDER={home:0,records:1,shop:2,profile:3};
 let depth=0;
 function flip(){
