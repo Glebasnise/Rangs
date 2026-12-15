@@ -117,7 +117,7 @@ function fixApp(){
 window.onerror=function(m,src,line){lastError=m+' (строка '+line+')';if(!document.getElementById('app')||!document.getElementById('app').innerHTML)setTimeout(function(){rescue()},0)};
 setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.trim())rescue()},3500);
 </script>
-<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">3.3</small><div class="load"><i></i></div></div>
+<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">3.4</small><div class="load"><i></i></div></div>
 <div id="rest" onclick="stopRest()"></div><div id="fx"></div><div id="app"></div><nav id="nav"></nav><div id="toast"></div>
 <script>
 stage='код загружен';
@@ -243,7 +243,7 @@ function profileView(){
 function homeView(){
   const st=S.ex.map(status),avg=st.length?st.reduce((a,s)=>a+s.i,0)/st.length:0,o=Math.floor(avg);
   return `<h1>Привет${about().name?', '+esc(about().name):''}! 👋</h1>${quoteCard()}${monthCard()}${heroCard()}${backupDue()?'<div class="card">💾 Пора сохранить копию рекордов<button onclick="saveFile()">Сохранить в файл</button></div>':''}${noSave?'<div class="card">⚠️ Этот просмотрщик не сохраняет данные. Открой файл в другом браузере.</div>':''}
-  ${giftCard()}${hintCard()}${rankCard()}${scheduleCard()}${streakCard()}${mapCard()}
+  ${levelCard()}${giftCard()}${hintCard()}${rankCard()}${scheduleCard()}${streakCard()}${mapCard()}
   <div class="grid"><div><b>🔥 ${streak()}</b><span class="dim">дней подряд</span></div><div><b>${S.ex.reduce((a,e)=>a+e.history.length,0)}</b><span class="dim">результатов</span></div><div><b>${st.filter(s=>s.i===6).length}/${st.length}</b><span class="dim">на МАКС</span></div></div>`
   +filterBar()+S.ex.map((e,k)=>{const s=st[k];if(!shown(e))return '';return `<div class="card flex tap" onclick="location.hash='ex-${k}'">${medal(s.i,s.n,62)}<div class="grow"><h3>${esc(e.name)}</h3><div style="color:${s.color}">${s.name} · рекорд ${fmt(s.v)} ${esc(e.unit)}</div>${bar(s.pct,s.color)}<div class="dim">Ещё ${fmt(s.to-s.v)} ${esc(e.unit)} до «${s.nextName}»</div></div></div>`}).join('')
   +`<button style="margin-bottom:12px" onclick="location.hash='add'">+ Своё упражнение</button>`;
@@ -297,6 +297,7 @@ function claim(){
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
 const LOG=[
+  ['3.4','15.12.2026',['Уровень игрока','Аналитика: тепловая карта, лучший день, график роста, прогноз, сравнение месяцев']],
   ['3.3','15.12.2026',['Радар силы по группам мышц','Интервальный таймер (работа/отдых/раунды) со звуком']],
   ['3.21','15.12.2026',['Пресеты расписания: «День ног» сам выбирает упражнения на ноги и т.д.']],
   ['3.2','15.12.2026',['Серия по плану и бесплатная заморозка','Редкий подарок с заданием','Тематические недели (10% по понедельникам)','Итоги месяца при входе в последний день','Фраза дня и умные подсказки']],
@@ -499,7 +500,7 @@ const backupDue=()=>S.ex.some(e=>e.history.length)&&Date.now()-(Number(S.backupA
 
 const homeOpen=new Set();
 const fold=(id,title,html,first)=>`<details class="fold"${homeOpen.has(id)||first?' open':''} ontoggle="this.open?homeOpen.add('${id}'):homeOpen.delete('${id}')"><summary>${title}</summary>${html}</details>`;
-const tiles=()=>`<div class="grid tiles">${[['schedule','flag','Расписание'],['radar','chart','Радар силы'],['timer','grid','Таймер'],['map','map','Карта'],['plan','plan','План'],['week','chart','Итоги'],['book','book','Книга'],['month','film','Месяц'],['calendar','calendar','Календарь'],['weight','scale',weightDue()?'Вес •':'Вес']].map(t=>`<div class="tap" onclick="location.hash='${t[0]}'"><b>${ic(t[1],28)}</b><span class="dim">${t[2]}</span></div>`).join('')}</div>`;
+const tiles=()=>`<div class="grid tiles">${[['schedule','flag','Расписание'],['stats','chart','Аналитика'],['radar','chart','Радар силы'],['timer','grid','Таймер'],['map','map','Карта'],['plan','plan','План'],['week','chart','Итоги'],['book','book','Книга'],['month','film','Месяц'],['calendar','calendar','Календарь'],['weight','scale',weightDue()?'Вес •':'Вес']].map(t=>`<div class="tap" onclick="location.hash='${t[0]}'"><b>${ic(t[1],28)}</b><span class="dim">${t[2]}</span></div>`).join('')}</div>`;
 
 // ---------- 2.1: задание недели, итоги, техника ----------
 const monday=(shift=0)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7+shift*7);return d};
@@ -1141,6 +1142,58 @@ function itvStart(){
   },1000);
 }
 
+// ---------- 3.4: уровень игрока и аналитика ----------
+function playerXp(){
+  const all=S.ex.flatMap(e=>e.history.filter(h=>!h.old)),days=new Set(all.map(h=>h.d)).size;
+  return all.length*10+days*15+S.ex.reduce((a,e)=>{const s=status(e);return a+(s.i+s.n)*40},0)+(Number(pstr().best)||0)*10;
+}
+function playerLevel(){
+  const xp=playerXp(),lv=Math.floor(Math.sqrt(xp/60))+1,from=(lv-1)*(lv-1)*60,to=lv*lv*60;
+  return{xp,lv,pct:(xp-from)/(to-from)*100,left:to-xp};
+}
+function levelCard(){const p=playerLevel();return `<div class="card tap" onclick="location.hash='stats'"><div class="flex"><b style="font-size:22px">⭐ ${p.lv}</b><div class="grow"><div>Уровень игрока</div>${bar(p.pct,'#f5c542')}<div class="dim">До следующего: ${p.left} оп.</div></div></div></div>`}
+const WDN=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+let statEx=0;
+function statsView(){
+  const live1=S.ex.flatMap(e=>e.history.filter(h=>!h.old).map(h=>h.d)),cnt={};
+  live1.forEach(d=>cnt[d]=(cnt[d]||0)+1);
+  const t0=day0(0),start=new Date(t0);start.setDate(start.getDate()-((t0.getDay()+6)%7)-25*7);
+  let heat='';
+  for(let w=0;w<26;w++)for(let d=0;d<7;d++){
+    const x=new Date(start);x.setDate(x.getDate()+w*7+d);
+    const n=x>t0?-1:(cnt[ruDay(x)]||0);
+    heat+=`<i style="grid-column:${w+1};grid-row:${d+1};background:${n<0?'transparent':n===0?'#222840':n<3?'#1f6f3a':n<6?'#2fa957':'#5eeb8a'}"></i>`;
+  }
+  const wd=[0,0,0,0,0,0,0];Object.keys(cnt).forEach(k=>{wd[(toDate(k).getDay()+6)%7]++});
+  const mx=Math.max(1,...wd),bestWd=wd.indexOf(Math.max(...wd));
+  const e=S.ex[Math.min(statEx,S.ex.length-1)],s=e?status(e):null;
+  let graph='',fc='';
+  if(e){
+    const byDay={};e.history.forEach(h=>{const t=toDate(h.d).getTime();byDay[t]=Math.max(byDay[t]||0,h.v)});
+    const pts=Object.keys(byDay).map(Number).sort((a,b)=>a-b).slice(-40).map(t=>[t,byDay[t]]);
+    if(pts.length>=2){
+      const x0=pts[0][0],x1=pts[pts.length-1][0],ys=pts.map(p=>p[1]),lo=Math.min(...ys),hi=Math.max(...ys);
+      graph=`<svg viewBox="0 0 300 110" style="width:100%"><polyline fill="none" stroke="#4b6bfb" stroke-width="3" points="${pts.map(p=>(10+(x1===x0?0:(p[0]-x0)/(x1-x0)*280)).toFixed(1)+','+(100-(hi===lo?.5:(p[1]-lo)/(hi-lo))*85).toFixed(1)).join(' ')}"/></svg><div class="dim">${fmt(ys[0])} → ${fmt(ys[ys.length-1])} ${esc(e.unit)}</div>`;
+      const wk=pts.filter(p=>p[0]>=t0.getTime()-56*864e5);
+      if(wk.length>=3){
+        const n=wk.length,mxX=wk.reduce((a,p)=>a+p[0]/864e5,0)/n,myY=wk.reduce((a,p)=>a+p[1],0)/n;
+        let num=0,den=0;wk.forEach(p=>{num+=(p[0]/864e5-mxX)*(p[1]-myY);den+=(p[0]/864e5-mxX)**2});
+        const slope=den?num/den:0,need=s.to-s.v;
+        fc=slope>0.0001&&need>0?`🔮 При таком темпе «${esc(s.nextName)}» через ~${Math.max(1,Math.ceil(need/slope))} дн.`:slope<=0.0001?'🔮 Прогноз появится, когда результаты начнут расти':'';
+      }
+    }else graph='<div class="dim">Нужно хотя бы 2 записи</div>';
+  }
+  const m=(shift)=>{const f=new Date(t0.getFullYear(),t0.getMonth()+shift,1),t=new Date(t0.getFullYear(),t0.getMonth()+shift+1,1),ds=new Set();let r=0,st=0;S.ex.forEach(x=>x.history.forEach(h=>{const d=toDate(h.d);if(!h.old&&d>=f&&d<t){ds.add(h.d);r++;st+=Number(h.s)||1}}));return{d:ds.size,r,s:st}};
+  const a=m(0),b=m(-1),arrow=(x,y)=>x>y?`<b style="color:#4ade80">▲ ${x-y}</b>`:x<y?`<b style="color:#ff6b6b">▼ ${y-x}</b>`:'<b>=</b>';
+  const p=playerLevel();
+  return back('Аналитика')+`<div class="card"><h2>⭐ Уровень ${p.lv}</h2>${bar(p.pct,'#f5c542')}<div class="dim">${p.xp} опыта · до следующего ${p.left}</div></div>
+  <div class="card"><h2>Тренировки за 26 недель</h2><div style="display:grid;grid-template-columns:repeat(26,1fr);grid-template-rows:repeat(7,1fr);gap:2px;aspect-ratio:26/7">${heat}</div></div>
+  <div class="card"><h2>Лучший день недели</h2>${wd.map((n,i)=>`<div class="flex" style="margin:3px 0"><span style="width:26px">${WDN[i]}</span><div class="grow">${bar(n/mx*100,i===bestWd&&n?'#4ade80':'#4b6bfb')}</div><span class="dim" style="width:28px;text-align:right">${n}</span></div>`).join('')}${Math.max(...wd)?`<div class="dim">Чаще всего ты тренируешься в ${WDN[bestWd]}</div>`:''}</div>
+  <div class="card"><h2>Рост упражнения</h2><select onchange="statEx=+this.value;render()">${S.ex.map((x,i)=>`<option value="${i}" ${i===statEx?'selected':''}>${esc(x.name)}</option>`).join('')}</select>${graph}<div>${fc}</div></div>
+  <div class="card"><h2>Этот месяц против прошлого</h2><div class="grid"><div><b>${a.d} ${arrow(a.d,b.d)}</b><span class="dim">дней</span></div><div><b>${a.r} ${arrow(a.r,b.r)}</b><span class="dim">результатов</span></div><div><b>${a.s} ${arrow(a.s,b.s)}</b><span class="dim">подходов</span></div></div></div>
+  <button class="sec" onclick="monthShift=-1;location.hash='month'">Итоги прошлого месяца</button>`;
+}
+
 // инвентарь украшений
 function invView(){
   const g=game();
@@ -1371,6 +1424,7 @@ function draw(){
   else if(page==='chances')html=chancesView();
   else if(page==='schedule')html=scheduleView();
   else if(page==='radar')html=radarView();
+  else if(page==='stats')html=statsView();
   else if(page==='timer')html=timerView();
   else if(page==='map')html=mapView();
   else if(page==='progress')html=progressView();
