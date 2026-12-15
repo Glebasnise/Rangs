@@ -117,7 +117,7 @@ function fixApp(){
 window.onerror=function(m,src,line){lastError=m+' (строка '+line+')';if(!document.getElementById('app')||!document.getElementById('app').innerHTML)setTimeout(function(){rescue()},0)};
 setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.trim())rescue()},3500);
 </script>
-<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">3.03</small><div class="load"><i></i></div></div>
+<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">3.1</small><div class="load"><i></i></div></div>
 <div id="rest" onclick="stopRest()"></div><div id="fx"></div><div id="app"></div><nav id="nav"></nav><div id="toast"></div>
 <script>
 stage='код загружен';
@@ -243,7 +243,7 @@ function profileView(){
 function homeView(){
   const st=S.ex.map(status),avg=st.length?st.reduce((a,s)=>a+s.i,0)/st.length:0,o=Math.floor(avg);
   return `<h1>Привет${about().name?', '+esc(about().name):''}! 👋</h1>${monthCard()}${heroCard()}${backupDue()?'<div class="card">💾 Пора сохранить копию рекордов<button onclick="saveFile()">Сохранить в файл</button></div>':''}${noSave?'<div class="card">⚠️ Этот просмотрщик не сохраняет данные. Открой файл в другом браузере.</div>':''}
-  ${rankCard()}${mapCard()}
+  ${rankCard()}${scheduleCard()}${mapCard()}
   <div class="grid"><div><b>🔥 ${streak()}</b><span class="dim">дней подряд</span></div><div><b>${S.ex.reduce((a,e)=>a+e.history.length,0)}</b><span class="dim">результатов</span></div><div><b>${st.filter(s=>s.i===6).length}/${st.length}</b><span class="dim">на МАКС</span></div></div>`
   +filterBar()+S.ex.map((e,k)=>{const s=st[k];if(!shown(e))return '';return `<div class="card flex tap" onclick="location.hash='ex-${k}'">${medal(s.i,s.n,62)}<div class="grow"><h3>${esc(e.name)}</h3><div style="color:${s.color}">${s.name} · рекорд ${fmt(s.v)} ${esc(e.unit)}</div>${bar(s.pct,s.color)}<div class="dim">Ещё ${fmt(s.to-s.v)} ${esc(e.unit)} до «${s.nextName}»</div></div></div>`}).join('')
   +`<button style="margin-bottom:12px" onclick="location.hash='add'">+ Своё упражнение</button>`;
@@ -297,6 +297,7 @@ function claim(){
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
 const LOG=[
+  ['3.1','15.12.2026',['Расписание: названия дней, упражнения и дни отдыха','Сегодняшняя тренировка на главной']],
   ['3.03','15.12.2026',['Ящики убраны, вместо них деньги']],
   ['3.02','15.12.2026',['Диагностика пустого экрана']],
   ['3.01','15.12.2026',['Защита от пустого экрана: ошибка показывается, данные можно достать']],
@@ -494,7 +495,7 @@ const backupDue=()=>S.ex.some(e=>e.history.length)&&Date.now()-(Number(S.backupA
 
 const homeOpen=new Set();
 const fold=(id,title,html,first)=>`<details class="fold"${homeOpen.has(id)||first?' open':''} ontoggle="this.open?homeOpen.add('${id}'):homeOpen.delete('${id}')"><summary>${title}</summary>${html}</details>`;
-const tiles=()=>`<div class="grid tiles">${[['map','map','Карта'],['plan','plan','План'],['week','chart','Итоги'],['book','book','Книга'],['month','film','Месяц'],['calendar','calendar','Календарь'],['weight','scale',weightDue()?'Вес •':'Вес']].map(t=>`<div class="tap" onclick="location.hash='${t[0]}'"><b>${ic(t[1],28)}</b><span class="dim">${t[2]}</span></div>`).join('')}</div>`;
+const tiles=()=>`<div class="grid tiles">${[['schedule','flag','Расписание'],['map','map','Карта'],['plan','plan','План'],['week','chart','Итоги'],['book','book','Книга'],['month','film','Месяц'],['calendar','calendar','Календарь'],['weight','scale',weightDue()?'Вес •':'Вес']].map(t=>`<div class="tap" onclick="location.hash='${t[0]}'"><b>${ic(t[1],28)}</b><span class="dim">${t[2]}</span></div>`).join('')}</div>`;
 
 // ---------- 2.1: задание недели, итоги, техника ----------
 const monday=(shift=0)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7+shift*7);return d};
@@ -949,6 +950,41 @@ function mapView(){
   +PLACES.map((x,i)=>`<div class="place ${i<=at?'open':''} ${i===at?'here':''}" style="--c:${x[2]}"><div class="orb">${ic(i<=at?(i===PLACES.length-1?'trophy':i===at?'user':'flag'):'lock',28)}</div><div class="card"><h3>${x[0]}</h3><div class="dim">${i<=at?x[3]:'Нужно очков: '+x[1]}</div>${i===at?'<b style="color:var(--c)">Ты здесь</b>':''}</div></div>`).reverse().join('')+'</div>';
 }
 
+// ---------- 3.1: расписание ----------
+const WD=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+const DAYNAMES=['День ног','День рук','День груди','День спины','День плеч','День пресса','День тела','Кардио','Отдых'];
+const sched=()=>{
+  if(!S.sched||!Array.isArray(S.sched.days)||S.sched.days.length!==7)S.sched={days:Array.from({length:7},()=>({name:'',ex:[],rest:false}))};
+  S.sched.days=S.sched.days.map(d=>({name:String(d&&d.name||'').slice(0,30),ex:Array.isArray(d&&d.ex)?d.ex.filter(x=>typeof x==='string'):[],rest:!!(d&&d.rest)}));
+  return S.sched.days;
+};
+const todayIdx=()=>(new Date().getDay()+6)%7;
+const dayEmpty=d=>!d.name&&!d.ex.length&&!d.rest;
+function scheduleCard(){
+  const d=sched()[todayIdx()];
+  if(dayEmpty(d))return `<div class="card tap" onclick="location.hash='schedule'"><div class="dim">Расписание</div><h3>На сегодня ничего не запланировано</h3><div class="dim">Нажми, чтобы составить расписание ›</div></div>`;
+  if(d.rest)return `<div class="card tap" onclick="location.hash='schedule'"><div class="dim">Сегодня, ${WD[todayIdx()].toLowerCase()}</div><h3>😌 ${esc(d.name||'День отдыха')}</h3><div class="dim">Мышцы растут во время отдыха</div></div>`;
+  const list=d.ex.map(id=>S.ex.findIndex(e=>e.id===id)).filter(k=>k>=0),done=list.filter(k=>todays(S.ex[k]).length).length;
+  return `<div class="card"><div class="dim">Сегодня, ${WD[todayIdx()].toLowerCase()} · ${done}/${list.length}</div><h3 class="tap" onclick="location.hash='schedule'">${esc(d.name||'Тренировка')} ›</h3>${list.length?bar(done/list.length*100,'#4ade80'):''}${list.map(k=>`<div class="step tap" style="border-color:${todays(S.ex[k]).length?'#4ade80':'#4b6bfb'}" onclick="location.hash='ex-${k}'"><span>${todays(S.ex[k]).length?'✅':'⬜'} ${esc(S.ex[k].name)}</span></div>`).join('')}${list.length&&done===list.length?'<b style="color:#4ade80">Тренировка выполнена!</b>':''}</div>`;
+}
+function scheduleView(){
+  const days=sched();
+  return back('Расписание')+`<div class="dim" style="margin-bottom:10px">Назови день, отметь упражнения и сохрани. Сегодняшний день появится на главной.</div>`
+  +days.map((d,i)=>`<div class="card" ${i===todayIdx()?'style="border-color:#6f8bff"':''}><h2>${WD[i]}${i===todayIdx()?' · сегодня':''}</h2>
+  <input id="sn${i}" maxlength="30" placeholder="Например: День ног" value="${esc(d.name)}">
+  <div class="chips" style="margin-top:8px">${DAYNAMES.map(n=>`<a href="javascript:void 0" onclick="setDayName(${i},'${n}')">${n}</a>`).join('')}</div>
+  <label style="display:flex;align-items:center;margin-top:10px"><input type="checkbox" id="sr${i}" style="width:auto;margin:0 10px 0 0" ${d.rest?'checked':''}>День отдыха</label>
+  <div class="dim" style="margin-top:8px">Упражнения:</div>
+  ${S.ex.map(e=>`<label style="display:flex;align-items:center;margin-top:4px;color:#eef0f7;font-size:15px"><input type="checkbox" data-d="${i}" value="${esc(e.id)}" style="width:auto;margin:0 10px 0 0" ${d.ex.includes(e.id)?'checked':''}>${esc(e.name)}</label>`).join('')}
+  <button onclick="saveDay(${i})">Сохранить день</button></div>`).join('');
+}
+function setDayName(i,n){$('sn'+i).value=n;if(n==='Отдых')$('sr'+i).checked=true}
+function saveDay(i){
+  const days=sched();
+  days[i]={name:$('sn'+i).value.trim().slice(0,30),rest:$('sr'+i).checked,ex:[...document.querySelectorAll(`input[data-d="${i}"]:checked`)].map(x=>x.value)};
+  save();toast(WD[i]+' сохранён');
+}
+
 // инвентарь украшений
 function invView(){
   const g=game();
@@ -1177,6 +1213,7 @@ function draw(){
   else if(page==='ex'&&S.ex[k])html=exView(+k);
   else if(page==='inv')html=invView();
   else if(page==='chances')html=chancesView();
+  else if(page==='schedule')html=scheduleView();
   else if(page==='map')html=mapView();
   else if(page==='progress')html=progressView();
   else if(page==='other')html=otherView();
