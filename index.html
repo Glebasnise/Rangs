@@ -101,7 +101,23 @@ nav a{padding:9px 0 8px;font-size:11px;transition:color .2s}nav a span{height:27
 </style>
 </head>
 <body>
-<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">3.0</small><div class="load"><i></i></div></div>
+<script>
+var lastError='';
+function rescue(msg){
+  lastError=msg||lastError;
+  var a=document.getElementById('app'),s=document.getElementById('splash');if(!a)return;if(s)s.remove();
+  a.innerHTML='<div class="card"><h2>Что-то сломалось</h2><p>Твои данные не удалены. Пришли скриншот этого экрана.</p><p id="errtext" style="color:#ff8a9a;word-break:break-word"></p><button onclick="fixApp()">Обновить приложение</button><button class="sec" onclick="showData()">Показать мои данные</button><textarea id="raw" rows="6" style="display:none"></textarea></div>';
+  document.getElementById('errtext').textContent=lastError||'Меню не загрузилось';
+}
+function showData(){var t=document.getElementById('raw');t.style.display='block';t.value=localStorage.getItem('rangi-v1')||'';t.select()}
+function fixApp(){
+  Promise.resolve(window.caches&&caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}))
+  .catch(function(){}).then(function(){location.href=location.pathname+'?v='+Date.now()});
+}
+window.onerror=function(m,src,line){lastError=m+' (строка '+line+')';if(!document.getElementById('app')||!document.getElementById('app').innerHTML)setTimeout(function(){rescue()},0)};
+setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.trim())rescue()},3500);
+</script>
+<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">3.01</small><div class="load"><i></i></div></div>
 <div id="rest" onclick="stopRest()"></div><div id="fx"></div><div id="app"></div><nav id="nav"></nav><div id="toast"></div>
 <script>
 const KEY='rangi-v1';
@@ -149,6 +165,11 @@ const need=(e,i)=>Math.max(1,Math.ceil(e.max*(e.easy?EASY:RANKS.map(r=>r[2]))[i]
 const orm=(kg,n)=>n===1?kg:Math.round(kg*(1+n/30)*10)/10;
 const set=(e,h)=>(Number(h.s)>1?fmt(h.s)+' × ':'')+(e.both&&h.n?fmt(h.kg)+' кг × '+fmt(h.n):fmt(h.v)+' '+esc(e.unit));
 function migrate(){
+  // чиним повреждённые данные, не трогая целые
+  if(S.profile){
+    S.ex=(Array.isArray(S.ex)?S.ex:[]).filter(e=>e&&typeof e.name==='string');
+    S.ex.forEach(e=>{e.history=(Array.isArray(e.history)?e.history:[]).filter(h=>h&&typeof h.d==='string'&&Number.isFinite(h.v));if(!(e.max>0))e.max=e.base||10});
+  }
   if(!S.profile||S.v>=5)return;
   if(!(S.v>=4)){
   if(!(S.v>=3)){
@@ -275,6 +296,7 @@ function claim(){
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
 const LOG=[
+  ['3.01','15.12.2026',['Защита от пустого экрана: ошибка показывается, данные можно достать']],
   ['3.0','15.12.2026',['Карта прогресса: 8 локаций с наградами','Новый дизайн и свои значки','Убраны лишние части кода']],
   ['2.10','15.12.2026',['Особые события теперь приходят в случайные дни']],
   ['2.9','15.12.2026',['Новые особые события: золотая неделя и другие','Случайные ящики с деньгами и украшениями']],
@@ -1134,44 +1156,17 @@ function restore(){
     if(!ok)throw 0;S=d;save();location.hash='home';render();toast('Восстановлено');
   }catch(e){toast('Копия не читается')}
 }
+const safe=f=>{try{f()}catch(e){lastError=String(e&&e.message||e);console.error(e)}};
 function render(){
+  try{draw()}catch(e){console.error(e);rescue(String(e&&e.stack||e).slice(0,300))}
+}
+function draw(){
   if(location.hash.startsWith('#book'))S.bookSeen=today();
-  migrate();if(S.profile){ids();passTick();eventTick();boxTick();mapTick();if(!weights().length){S.weights=[{d:today(),w:S.profile.w}];keep()}sync()}decorate();clearInterval(timer);timer=null;
+  migrate();if(S.profile){ids();safe(passTick);safe(eventTick);safe(boxTick);safe(mapTick);if(!weights().length){S.weights=[{d:today(),w:S.profile.w}];keep()}sync()}decorate();clearInterval(timer);timer=null;
   const [page,k]=location.hash.slice(1).split('-');
   let html;
   if(!S.profile)html=profileView();
   else if(page==='ex'&&S.ex[k])html=exView(+k);
   else if(page==='inv')html=invView();
   else if(page==='chances')html=chancesView();
-  else if(page==='map')html=mapView();
-  else if(page==='progress')html=progressView();
-  else if(page==='other')html=otherView();
-  else if(page==='levels')html=levelsView();
-  else if(page==='pass')html=passView();
-  else if(page==='month')html=monthView();
-  else if(page==='book')html=bookView(k);
-  else if(page==='week')html=weekView();
-  else if(page==='plan')html=planView();
-  else if(page==='calendar')html=calendarView();
-  else if(page==='weight')html=weightView();
-  else if(page==='log')html=logView();
-  else if(page==='shop')html=shopView(k);
-  else html=({profile:profileView,records:recordsView,add:addView}[page]||homeView)();
-  $('app').innerHTML=html;flushNews();
-  $('nav').innerHTML=S.profile?[['home','home','Главная'],['records','trophy','Рекорды'],['pass','pass','Пропуск'],['shop','cart','Магазин'],['profile','user','Профиль'],['other','grid','Другое']].map(n=>`<a href="#${n[0]}" class="${(page||'home')===n[0]?'on':''}"><span>${ic(n[1],23)}</span>${n[2]}</a>`).join(''):'';
-}
-// анимации перелистывания: направление зависит от порядка вкладок
-const ORDER={home:0,records:1,pass:2,shop:3,profile:4,other:5};
-let depth=0;
-function flip(){
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches||!$('app').animate)return;
-  const page=location.hash.slice(1).split('-')[0]||'home',next=ORDER[page]??depth+.5,dir=next>=depth?1:-1,inner=!(page in ORDER);
-  depth=next;
-  $('app').animate(inner
-    ?[{opacity:0,transform:'translateY(60px) scale(.9)'},{opacity:1,transform:'none'}]
-    :[{opacity:0,transform:`perspective(900px) translateX(${dir*70}%) rotateY(${dir*-35}deg)`},{opacity:1,transform:'none'}],
-    {duration:420,easing:'cubic-bezier(.2,.9,.3,1.15)'});
-  [...$('app').children].slice(0,8).forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],{duration:350,delay:80+i*55,fill:'backwards'}));
-}
-addEventListener('hashchange',()=>{render();scrollTo(0,0);flip()});
-setTimeout(()=>{$('sp
+  else if(page==='map')html=mapVie
