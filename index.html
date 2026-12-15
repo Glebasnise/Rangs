@@ -102,12 +102,12 @@ nav a{padding:9px 0 8px;font-size:11px;transition:color .2s}nav a span{height:27
 </head>
 <body>
 <script>
-var lastError='';
+var lastError='',stage='скрипт не запустился (браузер не понял код)';
 function rescue(msg){
   lastError=msg||lastError;
   var a=document.getElementById('app'),s=document.getElementById('splash');if(!a)return;if(s)s.remove();
   a.innerHTML='<div class="card"><h2>Что-то сломалось</h2><p>Твои данные не удалены. Пришли скриншот этого экрана.</p><p id="errtext" style="color:#ff8a9a;word-break:break-word"></p><button onclick="fixApp()">Обновить приложение</button><button class="sec" onclick="showData()">Показать мои данные</button><textarea id="raw" rows="6" style="display:none"></textarea></div>';
-  document.getElementById('errtext').textContent=lastError||'Меню не загрузилось';
+  document.getElementById('errtext').textContent=(lastError||'Меню не загрузилось')+' | этап: '+stage+' | '+navigator.userAgent;
 }
 function showData(){var t=document.getElementById('raw');t.style.display='block';t.value=localStorage.getItem('rangi-v1')||'';t.select()}
 function fixApp(){
@@ -117,9 +117,10 @@ function fixApp(){
 window.onerror=function(m,src,line){lastError=m+' (строка '+line+')';if(!document.getElementById('app')||!document.getElementById('app').innerHTML)setTimeout(function(){rescue()},0)};
 setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.trim())rescue()},3500);
 </script>
-<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">3.01</small><div class="load"><i></i></div></div>
+<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">3.02</small><div class="load"><i></i></div></div>
 <div id="rest" onclick="stopRest()"></div><div id="fx"></div><div id="app"></div><nav id="nav"></nav><div id="toast"></div>
 <script>
+stage='код загружен';
 const KEY='rangi-v1';
 const RANKS=[['Без ранга','#8a8f99',0],['Бронза','#d8925a',.2],['Серебро','#cfd6df',1/3],['Золото','#f5c542',.5],['Алмаз','#5fd8ff',.7],['Платина','#a8f0dc',.85],['МАКС','#ff4f73',1]];
 const BASE=[['Вис на турнике','сек',60],['Отжимания','раз',40],['Подтягивания','раз',12],['Приседания','раз',60],['Планка','сек',120]];
@@ -296,6 +297,7 @@ function claim(){
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
 const LOG=[
+  ['3.02','15.12.2026',['Диагностика пустого экрана']],
   ['3.01','15.12.2026',['Защита от пустого экрана: ошибка показывается, данные можно достать']],
   ['3.0','15.12.2026',['Карта прогресса: 8 локаций с наградами','Новый дизайн и свои значки','Убраны лишние части кода']],
   ['2.10','15.12.2026',['Особые события теперь приходят в случайные дни']],
@@ -1165,8 +1167,4 @@ function draw(){
   migrate();if(S.profile){ids();safe(passTick);safe(eventTick);safe(boxTick);safe(mapTick);if(!weights().length){S.weights=[{d:today(),w:S.profile.w}];keep()}sync()}decorate();clearInterval(timer);timer=null;
   const [page,k]=location.hash.slice(1).split('-');
   let html;
-  if(!S.profile)html=profileView();
-  else if(page==='ex'&&S.ex[k])html=exView(+k);
-  else if(page==='inv')html=invView();
-  else if(page==='chances')html=chancesView();
-  else if(page==='map')html=mapVie
+  if(!S.profile)html=profile
