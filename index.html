@@ -69,7 +69,8 @@ nav a.on{background:linear-gradient(180deg,#6f8bff38,transparent)}
 .r1{background:linear-gradient(135deg,#3a4054,#1c1f2b)}.r2{background:linear-gradient(135deg,#1f7a8c,#163a63)}.r3{background:linear-gradient(135deg,#c98a12,#7a3b10)}.r4{background:linear-gradient(135deg,#ff3d54,#ff8a2a,#c2187a);background-size:200% 200%;animation:flow 4s ease infinite alternate}
 .pips{display:flex;gap:6px;margin:10px 0 6px}.pips i{flex:1;height:6px;border-radius:3px;background:#ffffff30}.pips i.on{background:#fff}
 @keyframes flow{to{background-position:100% 100%}}
-.passhead{border:3px solid #fff;border-radius:18px 24px 16px 26px;padding:18px 14px 10px;margin-bottom:12px;background:linear-gradient(135deg,#4b2fb0,#c2187a);text-align:center}
+.passhead{border:3px solid #fff;border-radius:18px 24px 16px 26px;padding:18px 14px 10px;margin-bottom:12px;background:linear-gradient(135deg,#ffd54a,#ff8a1f);color:#1a1200;text-align:center;cursor:pointer}
+.passhead b{display:block;margin-top:12px;background:#1a1200;color:#ffd54a;border-radius:12px;padding:9px;font-size:14px}
 .passhead h1{font-size:30px;margin:0 0 16px}.passhead div{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
 .evrow{display:grid;grid-template-columns:2fr 3fr;gap:10px;margin-bottom:12px}.evrow .card{margin:0;border:2px solid #fff9}.evn{display:block;margin:6px 0}
 .chance{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.chance span{font-size:40px}
@@ -203,12 +204,11 @@ function profileView(){
 }
 function homeView(){
   const st=S.ex.map(status),avg=st.length?st.reduce((a,s)=>a+s.i,0)/st.length:0,o=Math.floor(avg);
-  return `<h1>Привет${about().name?', '+esc(about().name):''}! 👋</h1>${monthCard()}${eventCards()}${heroCard()}${backupDue()?'<div class="card">💾 Пора сохранить копию рекордов<button onclick="saveFile()">Сохранить в файл</button></div>':''}${tiles()}${noSave?'<div class="card">⚠️ Этот просмотрщик не сохраняет данные. Открой файл в другом браузере.</div>':''}
+  return `<h1>Привет${about().name?', '+esc(about().name):''}! 👋</h1>${monthCard()}${heroCard()}${backupDue()?'<div class="card">💾 Пора сохранить копию рекордов<button onclick="saveFile()">Сохранить в файл</button></div>':''}${noSave?'<div class="card">⚠️ Этот просмотрщик не сохраняет данные. Открой файл в другом браузере.</div>':''}
   ${rankCard()}
   <div class="grid"><div><b>🔥 ${streak()}</b><span class="dim">дней подряд</span></div><div><b>${S.ex.reduce((a,e)=>a+e.history.length,0)}</b><span class="dim">результатов</span></div><div><b>${st.filter(s=>s.i===6).length}/${st.length}</b><span class="dim">на МАКС</span></div></div>`
   +filterBar()+S.ex.map((e,k)=>{const s=st[k];if(!shown(e))return '';return `<div class="card flex tap" onclick="location.hash='ex-${k}'">${medal(s.i,s.n,62)}<div class="grow"><h3>${esc(e.name)}</h3><div style="color:${s.color}">${s.name} · рекорд ${fmt(s.v)} ${esc(e.unit)}</div>${bar(s.pct,s.color)}<div class="dim">Ещё ${fmt(s.to-s.v)} ${esc(e.unit)} до «${s.nextName}»</div></div></div>`}).join('')
-  +`<button style="margin-bottom:12px" onclick="location.hash='add'">+ Своё упражнение</button>`
-  +fold('daily','🎁 Ежедневный приз'+(dailyState().done?' · получен':' · забери!'),dailyCard(),!dailyState().done)+fold('task','🗓 Задание недели'+(weekTask().done&&!weekTask().taken?' · забери!':''),taskCard())+fold('aims','🎯 Мои цели',aimsCard());
+  +`<button style="margin-bottom:12px" onclick="location.hash='add'">+ Своё упражнение</button>`;
 }
 const lastKg=e=>[...e.history].reverse().find(x=>x.kg)?.kg||(/жим л[её]жа/i.test(e.name)?19:'');
 function exView(k){
@@ -259,6 +259,7 @@ function claim(){
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
 const LOG=[
+  ['2.6','15.12.2026',['Вкладка «Другое», главная стала чище','Золотой пропуск: уровни и задания по нажатию']],
   ['2.5','15.12.2026',['Новый вид спортивного пропуска','Дорожка уровней змейкой','Страница с шансами событий']],
   ['2.4','15.12.2026',['Ранг недели вместо компаса','Инвентарь украшений','Фильтры по мышцам и инвентарю','Титулы можно снять, они пропадают вместе с результатом','Обновлённый дизайн']],
   ['2.3','14.12.2026',['Компас вместо общего ранга','Пасс «Путь чемпиона» с заданиями на день','Случайные и праздничные события','Итоги месяца','Профиль «Обо мне» и приветствие','Записи задним числом (без денег и опыта)']],
@@ -860,17 +861,24 @@ function showReward(l){
   const r=seasonRewards(pass().n)[l];
   toast('Уровень '+l+': '+(!r?'без награды':typeof r==='number'?r+' $':ITEMS[r].name+(l===LEVELS?' и титул':''))+(pass().level>=l?' ✅':''));
 }
+const otherView=()=>`<h1>Другое</h1>${tiles()}`+fold('daily','🎁 Ежедневный приз'+(dailyState().done?' · получен':' · забери!'),dailyCard(),!dailyState().done)+fold('task','🗓 Задание недели'+(weekTask().done&&!weekTask().taken?' · забери!':''),taskCard())+fold('aims','🎯 Мои цели',aimsCard());
+function passHead(p,left,hint){return `<span>Сезон ${p.n}</span><span>${onBreak()?'Перерыв':'Конец через: '+left+' дн.'}</span>`}
+function levelsView(){
+  const p=pass();
+  return `<button class="sec" onclick="location.hash='pass'">← Назад</button><h1 style="margin-top:14px">Уровни и задания</h1>${levelsBlock(p,seasonRewards(p.n))}`;
+}
 function passView(){
   const p=pass(),rewards=seasonRewards(p.n),left=Math.max(0,Math.ceil((p.end-Date.now())/DAY));
   const past=(Array.isArray(S.seasons)?S.seasons:[]).slice().reverse(),ev=randomEvent(),special=holiday();
-  const tasks=onBreak()?'<div class="card"><h2>😌 Перерыв между сезонами</h2><div class="dim">Новый сезон начнётся через 1–2 дня</div></div>'
-  :`<div class="card"><h2>Задания на сегодня</h2><div class="dim">В полночь сменятся</div>${(p.day?.tasks||[]).map(t=>`<div class="step" style="border-color:${t.done?'#4ade80':'#4b6bfb'}"><span>${t.done?'✅':'⬜'} ${esc(t.text)}${t.done?'':` <span class="dim">${Math.min(progress7(t),t.target)}/${t.target}</span>`}</span><b>${t.xp}⭐</b></div>`).join('')}</div>`;
-  return `<div class="passhead"><h1>СПОРТИВНЫЙ<br>ПРОПУСК</h1><div><span>Сезон ${p.n}</span><span>${onBreak()?'Перерыв':'Конец через: '+left+' дн.'}</span></div></div>
+  return `<div class="passhead tap" onclick="location.hash='levels'"><h1>СПОРТИВНЫЙ<br>ПРОПУСК</h1><div>${passHead(p,left)}</div><b>Уровень ${p.level}/${LEVELS} · нажми: уровни и задания ›</b></div>
   <div class="evrow"><div class="card"><div class="dim">Событие на сегодня:</div>${ev?eventBox(ev):'<div class="empty">Пусто...</div>'}</div><div class="card tap chance" onclick="location.hash='chances'"><span>🎲</span><h2>Шансы на события</h2></div></div>
   <div class="card center"><h2>Специальное событие:</h2>${special?eventBox(special):'<div class="empty">Пока что ничего...</div>'}</div>
-  <div class="card"><div class="big">Уровень ${p.level}/${LEVELS}</div>${bar(p.level>=LEVELS?100:p.xp%PER,'#f5c542')}<div class="dim">${p.level>=LEVELS?'Пропуск пройден!':(p.xp%PER)+' из '+PER+' опыта'}</div></div>
-  ${track(p,rewards)}${tasks}
   <div class="card"><h2>🗂 Прошлые сезоны</h2>${past.map(x=>`<div>Сезон ${Number(x.n)}: уровень ${Number(x.level)} <span class="dim">· ${esc(x.end)}</span></div>`).join('')||'<div class="dim">Пока нет</div>'}</div>`;
+}
+function levelsBlock(p,rewards){
+  const tasks=onBreak()?'<div class="card"><h2>😌 Перерыв между сезонами</h2><div class="dim">Новый сезон начнётся через 1–2 дня</div></div>'
+  :`<div class="card"><h2>Задания на сегодня</h2><div class="dim">В полночь сменятся</div>${(p.day?.tasks||[]).map(t=>`<div class="step" style="border-color:${t.done?'#4ade80':'#f5b82e'}"><span>${t.done?'✅':'⬜'} ${esc(t.text)}${t.done?'':` <span class="dim">${Math.min(progress7(t),t.target)}/${t.target}</span>`}</span><b>${t.xp}⭐</b></div>`).join('')}</div>`;
+  return `<div class="card"><div class="big">Уровень ${p.level}/${LEVELS}</div>${bar(p.level>=LEVELS?100:p.xp%PER,'#f5c542')}<div class="dim">${p.level>=LEVELS?'Пропуск пройден!':(p.xp%PER)+' из '+PER+' опыта'}</div></div>${tasks}${track(p,rewards)}`;
 }
 function chancesView(){
   return `<button class="sec" onclick="location.hash='pass'">← Назад</button><h1 style="margin-top:14px">🎲 Шансы на события</h1>
@@ -1047,6 +1055,8 @@ function render(){
   else if(page==='ex'&&S.ex[k])html=exView(+k);
   else if(page==='inv')html=invView();
   else if(page==='chances')html=chancesView();
+  else if(page==='other')html=otherView();
+  else if(page==='levels')html=levelsView();
   else if(page==='pass')html=passView();
   else if(page==='month')html=monthView();
   else if(page==='book')html=bookView(k);
@@ -1058,10 +1068,10 @@ function render(){
   else if(page==='shop')html=shopView(k);
   else html=({profile:profileView,records:recordsView,add:addView}[page]||homeView)();
   $('app').innerHTML=html;flushNews();
-  $('nav').innerHTML=S.profile?[['home','🏠','Главная'],['records','🏅','Рекорды'],['pass','⭐','Пропуск'],['shop','🛒','Магазин'],['profile','👤','Профиль']].map(n=>`<a href="#${n[0]}" class="${(page||'home')===n[0]?'on':''}"><span>${n[1]}</span>${n[2]}</a>`).join(''):'';
+  $('nav').innerHTML=S.profile?[['home','🏠','Главная'],['records','🏅','Рекорды'],['pass','⭐','Пропуск'],['shop','🛒','Магазин'],['profile','👤','Профиль'],['other','☰','Другое']].map(n=>`<a href="#${n[0]}" class="${(page||'home')===n[0]?'on':''}"><span>${n[1]}</span>${n[2]}</a>`).join(''):'';
 }
 // анимации перелистывания: направление зависит от порядка вкладок
-const ORDER={home:0,records:1,pass:2,shop:3,profile:4};
+const ORDER={home:0,records:1,pass:2,shop:3,profile:4,other:5};
 let depth=0;
 function flip(){
   if(matchMedia('(prefers-reduced-motion:reduce)').matches||!$('app').animate)return;
