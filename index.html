@@ -117,7 +117,7 @@ function fixApp(){
 window.onerror=function(m,src,line){lastError=m+' (строка '+line+')';if(!document.getElementById('app')||!document.getElementById('app').innerHTML)setTimeout(function(){rescue()},0)};
 setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.trim())rescue()},3500);
 </script>
-<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">3.5</small><div class="load"><i></i></div></div>
+<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">3.6</small><div class="load"><i></i></div></div>
 <div id="rest" onclick="stopRest()"></div><div id="fx"></div><div id="app"></div><nav id="nav"></nav><div id="toast"></div>
 <script>
 stage='код загружен';
@@ -243,7 +243,7 @@ function profileView(){
 function homeView(){
   const st=S.ex.map(status),avg=st.length?st.reduce((a,s)=>a+s.i,0)/st.length:0,o=Math.floor(avg);
   return `<h1>Привет${about().name?', '+esc(about().name):''}! 👋</h1>${quoteCard()}${monthCard()}${heroCard()}${backupDue()?'<div class="card">💾 Пора сохранить копию рекордов<button onclick="saveFile()">Сохранить в файл</button></div>':''}${noSave?'<div class="card">⚠️ Этот просмотрщик не сохраняет данные. Открой файл в другом браузере.</div>':''}
-  ${levelCard()}${giftCard()}${hintCard()}${rankCard()}${scheduleCard()}${streakCard()}${mapCard()}
+  ${levelCard()}${giftCard()}${hintCard()}${rankCard()}${scheduleCard()}${streakCard()}${questCard()}${mapCard()}
   <div class="grid"><div><b>🔥 ${streak()}</b><span class="dim">дней подряд</span></div><div><b>${S.ex.reduce((a,e)=>a+e.history.length,0)}</b><span class="dim">результатов</span></div><div><b>${st.filter(s=>s.i===6).length}/${st.length}</b><span class="dim">на МАКС</span></div></div>`
   +filterBar()+S.ex.map((e,k)=>{const s=st[k];if(!shown(e))return '';return `<div class="card flex tap" onclick="location.hash='ex-${k}'">${medal(s.i,s.n,62)}<div class="grow"><h3>${esc(e.name)}</h3><div style="color:${s.color}">${s.name} · рекорд ${fmt(s.v)} ${esc(e.unit)}</div>${bar(s.pct,s.color)}<div class="dim">Ещё ${fmt(s.to-s.v)} ${esc(e.unit)} до «${s.nextName}»</div></div></div>`}).join('')
   +`<button style="margin-bottom:12px" onclick="location.hash='add'">+ Своё упражнение</button>`;
@@ -297,6 +297,7 @@ function claim(){
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
 const LOG=[
+  ['3.6','15.12.2026',['Недельные квесты','Редкие значки','Дуэль с собой']],
   ['3.5','15.12.2026',['Шаблоны расписания','Разминки под сегодняшний день','Цель на сегодня в подсказках']],
   ['3.4','15.12.2026',['Уровень игрока','Аналитика: тепловая карта, лучший день, график роста, прогноз, сравнение месяцев']],
   ['3.3','15.12.2026',['Радар силы по группам мышц','Интервальный таймер (работа/отдых/раунды) со звуком']],
@@ -348,6 +349,7 @@ function achievements(){
   const results=S.ex.reduce((a,e)=>a+e.history.length,0),days=new Set(S.ex.flatMap(e=>e.history.map(h=>h.d))).size,row=streak();
   [[1,'Первый шаг'],[5,'Пятёрка'],[10,'Разогрев'],[25,'Втянулся'],[50,'Железная воля'],[100,'Сотня'],[250,'Машина'],[500,'Титан'],[1000,'Тысяча']].forEach(x=>add('Результаты',x[1],'Записать результатов: '+x[0],results,x[0]));
   [[2,'Два подряд'],[3,'Три дня подряд'],[5,'Рабочая неделя'],[7,'Неделя огня'],[14,'Две недели'],[30,'Месяц без пропусков'],[60,'Два месяца'],[100,'Сто дней'],[365,'Год силы']].forEach(x=>add('Серии',x[1],'Дней подряд с записями: '+x[0],row,x[0]));
+  rareBadges().forEach(x=>add('Редкие',x[0],x[1],x[2],x[3]));
   [[3,'План: 3 дня'],[7,'План: неделя'],[14,'План: две недели'],[30,'План: месяц']].forEach(x=>add('Серии',x[1],'Дней подряд выполнен план по расписанию: '+x[0],pstr().best,x[0]));
   [[1,'Начало положено'],[7,'Семь тренировок'],[14,'Привычка'],[30,'Тридцать тренировок'],[50,'Полтинник'],[100,'Ветеран'],[200,'Профи'],[365,'Легенда зала']].forEach(x=>add('Дни тренировок',x[1],'Дней с тренировкой: '+x[0],days,x[0]));
   [1,2,3,4,5,6].forEach(r=>[[1,''],[3,' ×3'],[5,' ×5']].forEach(n=>add('Ранги',RANKS[r][0]+n[1],'Упражнений с рангом не ниже «'+RANKS[r][0]+'»: '+n[0],st.filter(s=>s.i>=r).length,n[0])));
@@ -1193,7 +1195,7 @@ function statsView(){
   <div class="card"><h2>Лучший день недели</h2>${wd.map((n,i)=>`<div class="flex" style="margin:3px 0"><span style="width:26px">${WDN[i]}</span><div class="grow">${bar(n/mx*100,i===bestWd&&n?'#4ade80':'#4b6bfb')}</div><span class="dim" style="width:28px;text-align:right">${n}</span></div>`).join('')}${Math.max(...wd)?`<div class="dim">Чаще всего ты тренируешься в ${WDN[bestWd]}</div>`:''}</div>
   <div class="card"><h2>Рост упражнения</h2><select onchange="statEx=+this.value;render()">${S.ex.map((x,i)=>`<option value="${i}" ${i===statEx?'selected':''}>${esc(x.name)}</option>`).join('')}</select>${graph}<div>${fc}</div></div>
   <div class="card"><h2>Этот месяц против прошлого</h2><div class="grid"><div><b>${a.d} ${arrow(a.d,b.d)}</b><span class="dim">дней</span></div><div><b>${a.r} ${arrow(a.r,b.r)}</b><span class="dim">результатов</span></div><div><b>${a.s} ${arrow(a.s,b.s)}</b><span class="dim">подходов</span></div></div></div>
-  <button class="sec" onclick="monthShift=-1;location.hash='month'">Итоги прошлого месяца</button>`;
+  ${duelCard()}<button class="sec" onclick="monthShift=-1;location.hash='month'">Итоги прошлого месяца</button>`;
 }
 
 // ---------- 3.5: шаблоны расписания, разминки, цель на тренировку ----------
@@ -1224,6 +1226,47 @@ function warmView(){
   return back('Разминка')+`<div class="dim" style="margin-bottom:8px">${gs.length?'Под сегодняшний план':'Универсальная разминка'} · 3–5 минут</div>`+show.map(g=>`<div class="card"><h2>${esc(g)}</h2>${WARM[g].map(x=>`<div class="step">${esc(x)}</div>`).join('')}</div>`).join('')+`<div class="card"><h2>Все группы</h2>${Object.keys(WARM).map(g=>`<details><summary>${g}</summary>${WARM[g].map(x=>`<div class="dim">• ${x}</div>`).join('')}</details>`).join('')}</div>`;
 }
 const goalOf=e=>{const r=record(e);return r?Math.max(r+(e.unit==='кг'?1:1),Math.ceil(r*1.05)):0};
+
+// ---------- 3.6: недельные квесты, редкие значки, дуэль ----------
+function questList(){
+  const mon=day0(-todayIdx());
+  return[['Потренируйся 3 разных дня','days',3,30],['Сделай 15 подходов','sets',15,30],['Побей любой рекорд','record',1,40]].map(x=>({text:x[0],type:x[1],target:x[2],prize:x[3],start:mon.getTime()}));
+}
+function questTick(){
+  const key=iso(day0(-todayIdx())),g=game();
+  if(!S.q||S.q.key!==key)S.q={key,done:[false,false,false],bonus:false};
+  const q=S.q;q.done=Array.isArray(q.done)?q.done:[false,false,false];let ch=false;
+  questList().forEach((t,i)=>{if(!q.done[i]&&eventCur(t)>=t.target){q.done[i]=true;g.daily+=t.prize;ch=true;news.push('🗡️ Квест выполнен: +'+t.prize+' $')}});
+  if(!q.bonus&&q.done.every(Boolean)){q.bonus=true;g.daily+=100;ch=true;news.push('🗡️ Все квесты недели! +100 $')}
+  if(ch){S.t=Date.now();keep();push()}
+}
+function questCard(){
+  const q=S.q;if(!q)return '';
+  return `<div class="card"><h2>🗡️ Квесты недели</h2>${questList().map((t,i)=>`<div class="step" style="border-color:${q.done[i]?'#4ade80':'#4b6bfb'}"><span>${q.done[i]?'✅':'⬜'} ${t.text} <span class="dim">· ${Math.min(t.target,eventCur(t))}/${t.target}</span></span><b>${t.prize} $</b></div>`).join('')}<div class="dim">Все три: бонус 100 $</div></div>`;
+}
+function rareBadges(){
+  const all=S.ex.flatMap(e=>e.history.filter(h=>!h.old).map(h=>({d:h.d,e:e.name}))),days=[...new Set(all.map(h=>h.d))];
+  const byDay={};all.forEach(h=>{(byDay[h.d]=byDay[h.d]||new Set()).add(h.e)});
+  const bd=about().bday,md=d=>{const x=toDate(d);return String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+  const maxKinds=Math.max(0,...Object.values(byDay).map(s=>s.size));
+  const sat=days.filter(d=>toDate(d).getDay()===6).length,sun=days.filter(d=>toDate(d).getDay()===0).length;
+  return[
+    ['Новогодний атлет','Потренироваться 31 декабря или 1 января',days.some(d=>md(d)==='12-31'||md(d)==='01-01')?1:0,1],
+    ['Именинник в зале','Потренироваться в свой день рождения',bd&&days.some(d=>md(d)===bd)?1:0,1],
+    ['Выходной боец','Потренироваться в 4 субботы и 4 воскресенья',Math.min(sat,4)+Math.min(sun,4),8],
+    ['Марафон дня','Записать 5 разных упражнений за один день',maxKinds,5],
+    ['Всё и сразу','Записать все свои упражнения за один день',S.ex.length&&maxKinds>=S.ex.length?1:0,1]
+  ];
+}
+function duelCard(){
+  const t0=day0(0).getTime(),wk=t0-7*864e5,rows=S.ex.map(e=>{
+    const old=e.history.filter(h=>!h.old&&toDate(h.d).getTime()<wk).sort((a,b)=>toDate(b.d)-toDate(a.d)),now=e.history.filter(h=>!h.old&&toDate(h.d).getTime()>=wk);
+    if(!old.length||!now.length)return '';
+    const a=old[0].v,b=Math.max(...now.map(h=>h.v));
+    return `<div class="step"><span>${esc(e.name)}<br><span class="dim">было ${fmt(a)}, сейчас ${fmt(b)} ${esc(e.unit)}</span></span><b style="color:${b>a?'#4ade80':b<a?'#ff6b6b':'#9db0ff'}">${b>a?'▲ победа':b<a?'▼ проигрыш':'= ничья'}</b></div>`;
+  }).join('');
+  return `<div class="card"><h2>⚔️ Дуэль с собой</h2><div class="dim">Твой результат за 7 дней против того, что было неделю назад</div>${rows||'<div class="dim">Нужны записи старше недели и свежие записи</div>'}</div>`;
+}
 
 // инвентарь украшений
 function invView(){
@@ -1446,7 +1489,7 @@ function render(){
 }
 function draw(){
   if(location.hash.startsWith('#book'))S.bookSeen=today();
-  migrate();if(S.profile){ids();safe(passTick);safe(weekTick);safe(eventTick);safe(pstrTick);safe(giftTick);safe(monthPopTick);safe(boxConvert);safe(mapTick);if(!weights().length){S.weights=[{d:today(),w:S.profile.w}];keep()}sync()}decorate();clearInterval(timer);timer=null;
+  migrate();if(S.profile){ids();safe(passTick);safe(weekTick);safe(eventTick);safe(pstrTick);safe(giftTick);safe(questTick);safe(monthPopTick);safe(boxConvert);safe(mapTick);if(!weights().length){S.weights=[{d:today(),w:S.profile.w}];keep()}sync()}decorate();clearInterval(timer);timer=null;
   const [page,k]=location.hash.slice(1).split('-');
   let html;
   if(!S.profile)html=profileView();
