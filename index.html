@@ -259,6 +259,8 @@ function claim(){
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
 const LOG=[
+  ['2.8','15.12.2026',['В прогрессе за неделю видны понижения']],
+  ['2.7','15.12.2026',['Прогресс за 7 дней по нажатию на ранг']],
   ['2.6','15.12.2026',['Вкладка «Другое», главная стала чище','Золотой пропуск: уровни и задания по нажатию']],
   ['2.5','15.12.2026',['Новый вид спортивного пропуска','Дорожка уровней змейкой','Страница с шансами событий']],
   ['2.4','15.12.2026',['Ранг недели вместо компаса','Инвентарь украшений','Фильтры по мышцам и инвентарю','Титулы можно снять, они пропадают вместе с результатом','Обновлённый дизайн']],
@@ -830,7 +832,25 @@ function weekRank(){
 }
 function rankCard(){
   const r=weekRank(),step=+r.cls[1];
-  return `<div class="hero ${r.cls}"><div class="ico">${r.icon}</div><div class="grow"><small>Ранг за 7 дней</small><h2>${r.name}</h2><div>${r.text}</div><div class="pips">${[1,2,3,4].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div><small>Рекордов: ${r.records} · записей: ${r.entries}</small></div></div>`;
+  return `<div class="hero tap ${r.cls}" onclick="location.hash='progress'"><div class="ico">${r.icon}</div><div class="grow"><small>Ранг за 7 дней</small><h2>${r.name}</h2><div>${r.text}</div><div class="pips">${[1,2,3,4].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div><small>Рекордов: ${r.records} · записей: ${r.entries} · нажми ›</small></div></div>`;
+}
+
+function progressView(){
+  const from=day0(-6).getTime(),up=[],same=[],down=[],short={'сек':'с','мин':'мин','раз':' раз','кг':' кг','м':'м'};
+  S.ex.forEach((e,k)=>{
+    const week=e.history.filter(h=>!h.old&&toDate(h.d)>=from);
+    if(!week.length)return;
+    const earlier=e.history.filter(h=>!week.includes(h)&&toDate(h.d)<=day0().getTime()).map(h=>h.v);
+    const start=earlier.length?Math.max(...earlier):week[0].v,best=Math.max(...week.map(h=>h.v));
+    const u=short[e.unit]||' '+esc(e.unit);
+    const last=week[week.length-1].v;
+    if(best>start)up.push({e,k,start,best,u});else if(last<start)down.push({e,k,start,best:last,u});else same.push({e,k,start,best,u});
+  });
+  const card=(x,grew)=>`<div class="card tap" onclick="location.hash='ex-${x.k}'"><h3>${esc(x.e.name)}</h3><div class="big">${grew?`${fmt(x.start)}${x.u} → <span style="color:#4ade80">${fmt(x.best)}${x.u}</span>`:fmt(x.best)+x.u}</div><div class="dim">${grew?'+'+fmt(x.best-x.start)+x.u:'пока без роста'}${x.e.both?' · расчётный максимум':''}</div></div>`;
+  const drop=x=>`<div class="card tap" onclick="location.hash='ex-${x.k}'"><h3>${esc(x.e.name)}</h3><div class="big">${fmt(x.start)}${x.u} → <span style="color:#ff5d73">${fmt(x.best)}${x.u}</span></div><div class="dim">−${fmt(x.start-x.best)}${x.u}${x.e.both?' · расчётный максимум':''} · рекорд и ранг сохраняются</div></div>`;
+  return back('Прогресс за 7 дней')+(up.map(x=>card(x,true)).join('')||'<div class="card dim">За эти 7 дней роста пока нет. Он появится, когда побьёшь прошлый результат.</div>')
+  +(down.length?'<h2>Понижения</h2>'+down.map(drop).join(''):'')
+  +(same.length?'<h2>Без роста</h2>'+same.map(x=>card(x,false)).join(''):'');
 }
 
 // инвентарь украшений
@@ -1055,6 +1075,7 @@ function render(){
   else if(page==='ex'&&S.ex[k])html=exView(+k);
   else if(page==='inv')html=invView();
   else if(page==='chances')html=chancesView();
+  else if(page==='progress')html=progressView();
   else if(page==='other')html=otherView();
   else if(page==='levels')html=levelsView();
   else if(page==='pass')html=passView();
