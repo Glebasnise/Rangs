@@ -117,7 +117,7 @@ function fixApp(){
 window.onerror=function(m,src,line){lastError=m+' (строка '+line+')';if(!document.getElementById('app')||!document.getElementById('app').innerHTML)setTimeout(function(){rescue()},0)};
 setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.trim())rescue()},3500);
 </script>
-<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">3.02</small><div class="load"><i></i></div></div>
+<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">3.03</small><div class="load"><i></i></div></div>
 <div id="rest" onclick="stopRest()"></div><div id="fx"></div><div id="app"></div><nav id="nav"></nav><div id="toast"></div>
 <script>
 stage='код загружен';
@@ -297,6 +297,7 @@ function claim(){
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
 const LOG=[
+  ['3.03','15.12.2026',['Ящики убраны, вместо них деньги']],
   ['3.02','15.12.2026',['Диагностика пустого экрана']],
   ['3.01','15.12.2026',['Защита от пустого экрана: ошибка показывается, данные можно достать']],
   ['3.0','15.12.2026',['Карта прогресса: 8 локаций с наградами','Новый дизайн и свои значки','Убраны лишние части кода']],
@@ -776,7 +777,7 @@ function eventTick(){
   const g=game();
   activeEvents().forEach(ev=>{
     if(evDone().includes(ev.id)||eventCur(ev)<ev.target)return;
-    evDone().push(ev.id);S.boxes=boxes()+1;news.push('📦 +1 ящик');
+    evDone().push(ev.id);
     const free=Object.values(ITEMS).filter(i=>i.price&&!i.pass&&!g.owned.includes(i.id));
     if(ev.title){g.titles.push(ev.title);g.daily+=ev.prize;news.push(`${ev.name}: +${ev.prize} $ и титул «${ev.title}»`)}
     else if(ev.gift&&free.length){const i=free[rnd(0,free.length-1)];g.owned.push(i.id);news.push('Событие выполнено! Подарок в магазине: '+(i.cat==='avatar'?i.value:i.name))}
@@ -894,7 +895,12 @@ function randomSpecial(){
 const specials=()=>[holiday(),randomSpecial()].filter(Boolean);
 const boxes=()=>Math.max(0,Math.floor(Number(S.boxes)||0));
 // раз в день после первой сегодняшней записи может выпасть ящик
-function boxTick(){
+function boxConvert(){
+  const n=boxes();if(!n)return;
+  game().daily+=n*30;S.boxes=0;S.lastBox='';news.push('Ящики убраны: '+n*30+' $ вместо них');
+  S.t=Date.now();keep();push();
+}
+function boxTickOld(){
   if(S.boxDay===today()||!S.ex.some(e=>todays(e).length))return;
   S.boxDay=today();
   if(Math.random()<.4){S.boxes=boxes()+1;news.push('📦 Выпал ящик!')}
@@ -930,7 +936,7 @@ const placeAt=p=>PLACES.reduce((a,x,i)=>p>=x[1]?i:a,0);
 function mapTick(){
   const at=placeAt(points()),got=Math.floor(Number(S.mapGot)||0);
   if(at<=got)return;
-  S.boxes=boxes()+at-got;S.mapGot=at;news.push('Новая локация: '+PLACES[at][0]+', +'+(at-got)+' ящик');
+  game().daily+=30*(at-got);S.mapGot=at;news.push('Новая локация: '+PLACES[at][0]+', +'+30*(at-got)+' $');
   S.t=Date.now();keep();push();
 }
 function mapCard(){
@@ -939,7 +945,7 @@ function mapCard(){
 }
 function mapView(){
   const p=points(),at=placeAt(p);
-  return back('Карта прогресса')+`<div class="card"><div class="big">${p} очков</div><div class="dim">Очко даётся за каждую ступень ранга в любом упражнении. Новая локация приносит ящик.</div></div><div class="map">`
+  return back('Карта прогресса')+`<div class="card"><div class="big">${p} очков</div><div class="dim">Очко даётся за каждую ступень ранга в любом упражнении. Новая локация приносит 30 $.</div></div><div class="map">`
   +PLACES.map((x,i)=>`<div class="place ${i<=at?'open':''} ${i===at?'here':''}" style="--c:${x[2]}"><div class="orb">${ic(i<=at?(i===PLACES.length-1?'trophy':i===at?'user':'flag'):'lock',28)}</div><div class="card"><h3>${x[0]}</h3><div class="dim">${i<=at?x[3]:'Нужно очков: '+x[1]}</div>${i===at?'<b style="color:var(--c)">Ты здесь</b>':''}</div></div>`).reverse().join('')+'</div>';
 }
 
@@ -983,7 +989,7 @@ function passView(){
   return `<div class="passhead tap" onclick="location.hash='levels'"><h1>СПОРТИВНЫЙ<br>ПРОПУСК</h1><div>${passHead(p,left)}</div><b>Уровень ${p.level}/${LEVELS} · нажми: уровни и задания ›</b></div>
   <div class="evrow"><div class="card"><div class="dim">Событие на сегодня:</div>${ev?eventBox(ev):'<div class="empty">Пусто...</div>'}</div><div class="card tap chance" onclick="location.hash='chances'"><span>🎲</span><h2>Шансы на события</h2></div></div>
   <div class="card center"><h2>Специальное событие:</h2>${special.map(eventBox).join('<hr style="opacity:.2">')||'<div class="empty">Пока что ничего...</div>'}</div>
-  ${boxCard()}
+  
   <div class="card"><h2>🗂 Прошлые сезоны</h2>${past.map(x=>`<div>Сезон ${Number(x.n)}: уровень ${Number(x.level)} <span class="dim">· ${esc(x.end)}</span></div>`).join('')||'<div class="dim">Пока нет</div>'}</div>`;
 }
 function levelsBlock(p,rewards){
@@ -1164,7 +1170,7 @@ function render(){
 }
 function draw(){
   if(location.hash.startsWith('#book'))S.bookSeen=today();
-  migrate();if(S.profile){ids();safe(passTick);safe(eventTick);safe(boxTick);safe(mapTick);if(!weights().length){S.weights=[{d:today(),w:S.profile.w}];keep()}sync()}decorate();clearInterval(timer);timer=null;
+  migrate();if(S.profile){ids();safe(passTick);safe(eventTick);safe(boxConvert);safe(mapTick);if(!weights().length){S.weights=[{d:today(),w:S.profile.w}];keep()}sync()}decorate();clearInterval(timer);timer=null;
   const [page,k]=location.hash.slice(1).split('-');
   let html;
   if(!S.profile)html=profileView();
