@@ -117,7 +117,7 @@ function fixApp(){
 window.onerror=function(m,src,line){lastError=m+' (строка '+line+')';if(!document.getElementById('app')||!document.getElementById('app').innerHTML)setTimeout(function(){rescue()},0)};
 setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.trim())rescue()},3500);
 </script>
-<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">3.21</small><div class="load"><i></i></div></div>
+<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">3.3</small><div class="load"><i></i></div></div>
 <div id="rest" onclick="stopRest()"></div><div id="fx"></div><div id="app"></div><nav id="nav"></nav><div id="toast"></div>
 <script>
 stage='код загружен';
@@ -297,6 +297,7 @@ function claim(){
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
 const LOG=[
+  ['3.3','15.12.2026',['Радар силы по группам мышц','Интервальный таймер (работа/отдых/раунды) со звуком']],
   ['3.21','15.12.2026',['Пресеты расписания: «День ног» сам выбирает упражнения на ноги и т.д.']],
   ['3.2','15.12.2026',['Серия по плану и бесплатная заморозка','Редкий подарок с заданием','Тематические недели (10% по понедельникам)','Итоги месяца при входе в последний день','Фраза дня и умные подсказки']],
   ['3.1','15.12.2026',['Расписание: названия дней, упражнения и дни отдыха','Сегодняшняя тренировка на главной']],
@@ -498,7 +499,7 @@ const backupDue=()=>S.ex.some(e=>e.history.length)&&Date.now()-(Number(S.backupA
 
 const homeOpen=new Set();
 const fold=(id,title,html,first)=>`<details class="fold"${homeOpen.has(id)||first?' open':''} ontoggle="this.open?homeOpen.add('${id}'):homeOpen.delete('${id}')"><summary>${title}</summary>${html}</details>`;
-const tiles=()=>`<div class="grid tiles">${[['schedule','flag','Расписание'],['map','map','Карта'],['plan','plan','План'],['week','chart','Итоги'],['book','book','Книга'],['month','film','Месяц'],['calendar','calendar','Календарь'],['weight','scale',weightDue()?'Вес •':'Вес']].map(t=>`<div class="tap" onclick="location.hash='${t[0]}'"><b>${ic(t[1],28)}</b><span class="dim">${t[2]}</span></div>`).join('')}</div>`;
+const tiles=()=>`<div class="grid tiles">${[['schedule','flag','Расписание'],['radar','chart','Радар силы'],['timer','grid','Таймер'],['map','map','Карта'],['plan','plan','План'],['week','chart','Итоги'],['book','book','Книга'],['month','film','Месяц'],['calendar','calendar','Календарь'],['weight','scale',weightDue()?'Вес •':'Вес']].map(t=>`<div class="tap" onclick="location.hash='${t[0]}'"><b>${ic(t[1],28)}</b><span class="dim">${t[2]}</span></div>`).join('')}</div>`;
 
 // ---------- 2.1: задание недели, итоги, техника ----------
 const monday=(shift=0)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7+shift*7);return d};
@@ -1100,6 +1101,46 @@ function hintList(){
 }
 function hintCard(){const h=hintList();return h.length?`<div class="card">${h.map(x=>`<div>💡 ${x}</div>`).join('')}</div>`:''}
 
+// ---------- 3.3: радар силы и интервальный таймер ----------
+function radarView(){
+  const G={};
+  S.ex.forEach(e=>{const g=groupOf(e),s=status(e);(G[g]=G[g]||[]).push(s.i+(s.i===6?Math.min(3,s.n)*.3:0))});
+  const k=Object.keys(G).filter(x=>G[x].length),N=k.length;
+  if(N<3)return back('Радар силы')+'<div class="card">Нужно минимум 3 группы мышц с упражнениями. Группу можно выбрать в настройках упражнения.</div>';
+  const val=x=>G[x].reduce((a,b)=>a+b,0)/G[x].length,pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/N;return (Math.cos(a)*v).toFixed(1)+','+(Math.sin(a)*v).toFixed(1)};
+  let h='';
+  for(let l=1;l<=6;l++)h+=`<polygon fill="none" stroke="#2a3050" points="${k.map((_,i)=>pt(i,l/6*95)).join(' ')}"/>`;
+  h+=k.map((x,i)=>{const p=pt(i,112).split(',');return `<line x1="0" y1="0" x2="${pt(i,95).split(',')[0]}" y2="${pt(i,95).split(',')[1]}" stroke="#2a3050"/><text x="${p[0]}" y="${p[1]}" fill="#cbd2ff" font-size="11" text-anchor="middle">${esc(x)}</text>`}).join('');
+  h+=`<polygon fill="#4b6bfb55" stroke="#4b6bfb" stroke-width="2" points="${k.map((x,i)=>pt(i,Math.min(6,val(x))/6*95)).join(' ')}"/>`;
+  const sorted=[...k].sort((a,b)=>val(a)-val(b));
+  return back('Радар силы')+`<div class="card"><svg viewBox="-135 -130 270 260" style="width:100%">${h}</svg></div>
+  <div class="card"><div>Слабее всего: <b>${esc(sorted[0])}</b></div><div>Сильнее всего: <b>${esc(sorted[N-1])}</b></div><div class="dim">Центр — без ранга, край — МАКС. Подтяни слабую группу, и общий прогресс пойдёт быстрее.</div></div>`;
+}
+let itm=null,iac=null;
+function ibeep(f,d){try{iac=iac||new (window.AudioContext||window.webkitAudioContext)();const o=iac.createOscillator();o.frequency.value=f;o.connect(iac.destination);o.start();o.stop(iac.currentTime+d)}catch(e){}try{navigator.vibrate&&navigator.vibrate(d*500)}catch(e){}}
+function timerView(){
+  clearInterval(itm);
+  return back('Интервальный таймер')+`<div class="card"><div class="row"><label>Работа, с<input id="iw" inputmode="numeric" value="${Number(S.itv&&S.itv.w)||20}"></label><label>Отдых, с<input id="ir" inputmode="numeric" value="${Number(S.itv&&S.itv.r)||10}"></label><label>Раундов<input id="in" inputmode="numeric" value="${Number(S.itv&&S.itv.n)||8}"></label></div>
+  <div id="it" style="font-size:72px;font-weight:800;text-align:center;margin:10px 0">0</div><div id="ip" style="text-align:center;font-size:20px;font-weight:700"></div><div id="ird" class="dim" style="text-align:center"></div>
+  <button onclick="itvStart()">Старт</button><button class="sec" onclick="clearInterval(itm);$('ip')&&($('ip').textContent='Стоп')">Стоп</button></div>`;
+}
+function itvStart(){
+  clearInterval(itm);
+  const W=Math.max(1,+$('iw').value||20),R=Math.max(1,+$('ir').value||10),N=Math.max(1,+$('in').value||8);
+  S.itv={w:W,r:R,n:N};keep();
+  let i=1,work=true,l=W;ibeep(880,.3);
+  const f=()=>{if(!$('it')){clearInterval(itm);return}$('it').textContent=l;$('ip').textContent=work?'💥 РАБОТА':'😮‍💨 ОТДЫХ';$('ip').style.color=work?'#ff6b6b':'#4ade80';$('ird').textContent='Раунд '+i+' из '+N;if(l<=3&&l>0)ibeep(600,.1)};
+  f();
+  itm=setInterval(()=>{
+    l--;
+    if(l<0){
+      if(work){work=false;l=R;ibeep(440,.3);if(i>=N){clearInterval(itm);if($('ip')){$('ip').textContent='✅ ГОТОВО';$('it').textContent='🎉'}return}}
+      else{work=true;i++;l=W;ibeep(880,.3)}
+    }
+    f();
+  },1000);
+}
+
 // инвентарь украшений
 function invView(){
   const g=game();
@@ -1329,6 +1370,8 @@ function draw(){
   else if(page==='inv')html=invView();
   else if(page==='chances')html=chancesView();
   else if(page==='schedule')html=scheduleView();
+  else if(page==='radar')html=radarView();
+  else if(page==='timer')html=timerView();
   else if(page==='map')html=mapView();
   else if(page==='progress')html=progressView();
   else if(page==='other')html=otherView();
