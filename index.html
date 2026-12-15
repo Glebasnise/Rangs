@@ -1168,3 +1168,46 @@ function draw(){
   const [page,k]=location.hash.slice(1).split('-');
   let html;
   if(!S.profile)html=profile
+  else if(page==='ex'&&S.ex[k])html=exView(+k);
+  else if(page==='inv')html=invView();
+  else if(page==='chances')html=chancesView();
+  else if(page==='map')html=mapView();
+  else if(page==='progress')html=progressView();
+  else if(page==='other')html=otherView();
+  else if(page==='levels')html=levelsView();
+  else if(page==='pass')html=passView();
+  else if(page==='month')html=monthView();
+  else if(page==='book')html=bookView(k);
+  else if(page==='week')html=weekView();
+  else if(page==='plan')html=planView();
+  else if(page==='calendar')html=calendarView();
+  else if(page==='weight')html=weightView();
+  else if(page==='log')html=logView();
+  else if(page==='shop')html=shopView(k);
+  else html=({profile:profileView,records:recordsView,add:addView}[page]||homeView)();
+  $('app').innerHTML=html;flushNews();
+  $('nav').innerHTML=S.profile?[['home','home','Главная'],['records','trophy','Рекорды'],['pass','pass','Пропуск'],['shop','cart','Магазин'],['profile','user','Профиль'],['other','grid','Другое']].map(n=>`<a href="#${n[0]}" class="${(page||'home')===n[0]?'on':''}"><span>${ic(n[1],23)}</span>${n[2]}</a>`).join(''):'';
+}
+// анимации перелистывания: направление зависит от порядка вкладок
+const ORDER={home:0,records:1,pass:2,shop:3,profile:4,other:5};
+let depth=0;
+function flip(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||!$('app').animate)return;
+  const page=location.hash.slice(1).split('-')[0]||'home',next=ORDER[page]??depth+.5,dir=next>=depth?1:-1,inner=!(page in ORDER);
+  depth=next;
+  $('app').animate(inner
+    ?[{opacity:0,transform:'translateY(60px) scale(.9)'},{opacity:1,transform:'none'}]
+    :[{opacity:0,transform:`perspective(900px) translateX(${dir*70}%) rotateY(${dir*-35}deg)`},{opacity:1,transform:'none'}],
+    {duration:420,easing:'cubic-bezier(.2,.9,.3,1.15)'});
+  [...$('app').children].slice(0,8).forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(24px)'},{opacity:1,transform:'none'}],{duration:350,delay:80+i*55,fill:'backwards'}));
+}
+stage='перед первым показом';
+addEventListener('hashchange',()=>{render();scrollTo(0,0);flip()});
+setTimeout(()=>{$('splash')?.remove();flip()},2200);
+render();stage='меню показано';
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+navigator.storage?.persist?.().catch(()=>{});
+connect();
+</script>
+</body>
+</html>
