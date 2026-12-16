@@ -826,6 +826,24 @@ function monthView(){
   +block('✅ Что сделано',done,'Записей не было')+block('📈 Прогресс',up,'Рекорды пока не выросли')+block('⬜ Не сделано',no,'Всё из списка сделано!');
 }
 
+  // обо мне
+function aboutCard(){
+  const a=about(),[m,d]=(a.bday||'').split('-').map(Number);
+  return `<div class="card"><h2>Обо мне</h2><label>Имя<input id="an" maxlength="20" value="${esc(a.name||'')}"></label>
+  <label>Пол<select id="as">${['не указан','мужской','женский'].map(x=>`<option ${a.sex===x?'selected':''}>${x}</option>`).join('')}</select></label>
+  <label>День рождения: число и месяц<div class="row"><input id="bd" inputmode="numeric" placeholder="число" value="${d||''}"><select id="bm">${['месяц','январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'].map((x,i)=>`<option value="${i}" ${i===m?'selected':''}>${x}</option>`).join('')}</select></div></label>
+  <label>Ради чего тренируюсь<input id="aw" maxlength="60" value="${esc(a.why||'')}"></label><button onclick="saveAbout()">Сохранить</button></div>`;
+}
+function saveAbout(){
+  const d=num($('bd').value),m=+$('bm').value;let bday='';
+  if($('bd').value.trim()||m){
+    if(!(m&&Number.isInteger(d)&&d>=1&&d<=new Date(2024,m,0).getDate()))return toast('Проверь день рождения');
+    bday=String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+  }
+  S.about={name:$('an').value.trim(),sex:$('as').value,bday,why:$('aw').value.trim()};save();render();toast('Сохранено');
+}
+
+
 // ---------- 2.4: инвентарь, фильтры, ранг недели ----------
 const GROUPS=['Грудь','Спина','Руки','Плечи','Пресс','Ноги','Всё тело','Другое'];
 const GEAR=['Без инвентаря','Турник','Брусья','Штанга','Гантели','Другое'];
