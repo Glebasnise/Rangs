@@ -117,7 +117,7 @@ function fixApp(){
 window.onerror=function(m,src,line){lastError=m+' (строка '+line+')';if(!document.getElementById('app')||!document.getElementById('app').innerHTML)setTimeout(function(){rescue()},0)};
 setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.trim())rescue()},3500);
 </script>
-<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">3.7</small><div class="load"><i></i></div></div>
+<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">3.71</small><div class="load"><i></i></div></div>
 <div id="rest" onclick="stopRest()"></div><div id="fx"></div><div id="app"></div><nav id="nav"></nav><div id="toast"></div>
 <script>
 stage='код загружен';
@@ -261,6 +261,7 @@ function exView(k){
   ${linkCard(e,k)}${tipsCard(e)}<div class="card"><h2>Новый результат</h2>${e.unit==='сек'||e.unit==='мин'?`<div class="watch" id="watch">0:00.0</div><button id="go" class="sec" onclick="stopwatch(${k})">▶ Секундомер</button>`:''}
   ${e.both?`<label>Вес штанги, кг<input id="kg" inputmode="decimal" value="${lastKg(e)&&fmt(lastKg(e))}"></label><label>Повторы</label>`:''}
   <div class="row"><button class="sec" onclick="bump(-1)">−1</button><input id="val" inputmode="decimal" placeholder="${e.both?'раз':u}" value=""><button class="sec" onclick="bump(1)">+1</button></div>
+  <div class="row" style="margin-top:6px"><button class="sec" onclick="bump(5)">+5</button><button class="sec" onclick="bump(10)">+10</button><button class="sec" onclick="$('val').value=''">Сброс</button></div>
   <label>Сколько подходов сделано<input id="sets" inputmode="numeric" value="1"></label><label>Дата (пусто = сегодня)<input id="when" type="date" min="${iso(day0(-365))}" max="${iso(day0())}"></label><button onclick="addResult(${k})">Записать</button>${e.both?`<p class="dim">Ранг считается по расчётному максимуму на 1 повтор (вес и повторы вместе). ${lastKg(e)?`До следующего ранга с ${fmt(lastKg(e))} кг нужно около ${s.to<=lastKg(e)?1:Math.ceil((s.to/lastKg(e)-1)*30)} повторов.`:''}</p>`:''}</div>
   ${restCard()}
   <div class="card"><h2>Прогресс</h2>${chart(e)}</div>
@@ -297,6 +298,7 @@ function claim(){
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
 const LOG=[
+  ['3.71','16.12.2026',['Быстрые кнопки +5, +10 и сброс при записи результата']],
   ['3.7','16.12.2026',['Бандлы в магазине со скидкой 30%','Коллекции: бонус за полный набор']],
   ['3.6','15.12.2026',['Недельные квесты','Редкие значки','Дуэль с собой']],
   ['3.5','15.12.2026',['Шаблоны расписания','Разминки под сегодняшний день','Цель на сегодня в подсказках']],
