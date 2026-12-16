@@ -117,7 +117,7 @@ function fixApp(){
 window.onerror=function(m,src,line){lastError=m+' (строка '+line+')';if(!document.getElementById('app')||!document.getElementById('app').innerHTML)setTimeout(function(){rescue()},0)};
 setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.trim())rescue()},3500);
 </script>
-<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">3.9</small><div class="load"><i></i></div></div>
+<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">4.0</small><div class="load"><i></i></div></div>
 <div id="rest" onclick="stopRest()"></div><div id="fx"></div><div id="app"></div><nav id="nav"></nav><div id="toast"></div>
 <script>
 stage='код загружен';
@@ -242,8 +242,8 @@ function profileView(){
 }
 function homeView(){
   const st=S.ex.map(status),avg=st.length?st.reduce((a,s)=>a+s.i,0)/st.length:0,o=Math.floor(avg);
-  return `<h1>Привет${about().name?', '+esc(about().name):''}! 👋</h1>${quoteCard()}${monthCard()}${heroCard()}${backupDue()?'<div class="card">💾 Пора сохранить копию рекордов<button onclick="saveFile()">Сохранить в файл</button></div>':''}${noSave?'<div class="card">⚠️ Этот просмотрщик не сохраняет данные. Открой файл в другом браузере.</div>':''}
-  ${levelCard()}${giftCard()}${hintCard()}${rankCard()}${scheduleCard()}${streakCard()}${questCard()}${mapCard()}
+  return `<h1>Привет${about().name?', '+esc(about().name):''}! 👋</h1>${backupDue()?'<div class="card">💾 Пора сохранить копию рекордов<button onclick="saveFile()">Сохранить в файл</button></div>':''}${noSave?'<div class="card">⚠️ Этот просмотрщик не сохраняет данные. Открой файл в другом браузере.</div>':''}
+  ${homeSecs()}
   <div class="grid"><div><b>🔥 ${streak()}</b><span class="dim">дней подряд</span></div><div><b>${S.ex.reduce((a,e)=>a+e.history.length,0)}</b><span class="dim">результатов</span></div><div><b>${st.filter(s=>s.i===6).length}/${st.length}</b><span class="dim">на МАКС</span></div></div>`
   +filterBar()+(S.ex.length>5?`<input placeholder="🔍 Поиск упражнения" oninput="const q=this.value.trim().toLowerCase();document.querySelectorAll('[data-n]').forEach(c=>c.style.display=c.dataset.n.includes(q)?'':'none')" style="margin-bottom:12px">`:'')+S.ex.map((e,k)=>{const s=st[k];if(!shown(e))return '';return `<div data-n="${esc(e.name.toLowerCase())}" class="card flex tap" onclick="location.hash='ex-${k}'">${medal(s.i,s.n,62)}<div class="grow"><h3>${esc(e.name)}</h3><div style="color:${s.color}">${s.name} · рекорд ${fmt(s.v)} ${esc(e.unit)}</div>${bar(s.pct,s.color)}<div class="dim">Ещё ${fmt(s.to-s.v)} ${esc(e.unit)} до «${s.nextName}»</div></div></div>`}).join('')
   +`<button style="margin-bottom:12px" onclick="location.hash='add'">+ Своё упражнение</button>`;
@@ -298,8 +298,9 @@ function claim(){
   if(d.done)return toast('Сегодняшний приз уже получен');
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
-const LOGTYPE={'3.8':'Большое обновление','3.71':'Маленькое обновление','3.7':'Среднее обновление','3.6':'Среднее обновление','3.5':'Среднее обновление','3.4':'Среднее обновление','3.3':'Среднее обновление','3.2':'Большое обновление','3.21':'Маленькое обновление','3.1':'Среднее обновление','3.03':'Багфикс','3.02':'Багфикс','3.01':'Багфикс','3.0':'Большое обновление'};
+const LOGTYPE={'4.0':'Большое обновление','3.8':'Большое обновление','3.71':'Маленькое обновление','3.7':'Среднее обновление','3.6':'Среднее обновление','3.5':'Среднее обновление','3.4':'Среднее обновление','3.3':'Среднее обновление','3.2':'Большое обновление','3.21':'Маленькое обновление','3.1':'Среднее обновление','3.03':'Багфикс','3.02':'Багфикс','3.01':'Багфикс','3.0':'Большое обновление'};
 const LOG=[
+  ['4.0','16.12.2026',['Новое меню: три полоски слева сверху открывают всё остальное, снизу остались главные вкладки','Настраиваемая главная: двигай и скрывай блоки','Мой путь рангов: цель, срок, недельный шаг и «по графику / отстаёшь»','Журнал дня: вся история с заметками и весом в одной ленте','Тренировка дня: проходишь упражнения плана по одному'],'Большое обновление'],
   ['3.9','16.12.2026',['Магазин: вкладка «Медали», 11 дизайнов рангов (щит, кристалл, корона, неон и др.)','Дизайн медали меняется везде: главная, рекорды, стена славы','В Changelog у версий теперь указан тип обновления'],'Среднее обновление'],
   ['3.8','16.12.2026',['Заметки к результатам','Отчёт недели','Цель по весу тела','Стена славы','Анимация нового ранга','Поиск упражнений','Больше фонов, карточек и бандлов','Случайная фраза при запуске']],
   ['3.71','16.12.2026',['Быстрые кнопки +5, +10 и сброс при записи результата']],
@@ -1364,6 +1365,108 @@ function medal(i,n,size,dsg){
   return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="flex:none">${g}</svg>`;
 }
 
+// ---------- 4.0: меню, настраиваемая главная, путь рангов, журнал, режим тренировки ----------
+const MENU=[['schedule','flag','Расписание'],['workout','flag','Тренировка дня'],['journal','plan','Журнал дня'],['paths','trophy','Мой путь рангов'],['stats','chart','Аналитика'],['radar','chart','Радар силы'],['fame','trophy','Стена славы'],['report','chart','Отчёт недели'],['week','chart','Итоги 7 дней'],['month','film','Итоги месяца'],['map','map','Карта'],['plan','plan','План'],['book','book','Книга упражнений'],['calendar','calendar','Календарь'],['weight','scale','Вес'],['warm','flag','Разминка'],['timer','grid','Таймер'],['other','grid','Призы и задания'],['homecfg','grid','Настроить главную'],['log','book','Changelog']];
+// выдвижное меню
+(()=>{
+  const st=document.createElement('style');
+  st.textContent='#burger{position:fixed;top:10px;left:10px;z-index:9;width:40px;height:40px;border-radius:12px;background:#161a28e6;border:1px solid #ffffff1f;display:none;align-items:center;justify-content:center;color:#fff;font-size:22px}#drawer{position:fixed;inset:0;z-index:30;display:none}#drawer .sh{position:absolute;inset:0;background:#000a}#drawer .pn{position:absolute;top:0;bottom:0;left:0;width:82%;max-width:330px;background:#141722;border-right:1px solid #272c3d;padding:14px;overflow:auto;transform:translateX(-105%);transition:transform .25s}#drawer.on .pn{transform:none}#drawer a{display:flex;align-items:center;gap:12px;padding:12px 8px;color:#eef0f7;text-decoration:none;border-bottom:1px solid #1f2436}#app{padding-top:36px}';
+  document.head.appendChild(st);
+  const b=document.createElement('div');b.id='burger';b.textContent='☰';b.onclick=openDrawer;document.body.appendChild(b);
+  const d=document.createElement('div');d.id='drawer';d.innerHTML='<div class="sh" onclick="closeDrawer()"></div><div class="pn" id="dpn"></div>';document.body.appendChild(d);
+})();
+function openDrawer(){
+  const cur=location.hash.slice(1).split('-')[0]||'home';
+  $('dpn').innerHTML=`<h2 style="margin:4px 0 8px">Меню</h2>`+MENU.map(m=>`<a href="#${m[0]}" onclick="closeDrawer()" style="${cur===m[0]?'color:#8fa6ff;font-weight:700':''}"><span>${ic(m[1],22)}</span>${m[2]}</a>`).join('');
+  $('drawer').style.display='block';requestAnimationFrame(()=>$('drawer').classList.add('on'));
+}
+function closeDrawer(){$('drawer').classList.remove('on');setTimeout(()=>{$('drawer').style.display='none'},250)}
+function burgerTick(){$('burger').style.display=S.profile?'flex':'none'}
+// настраиваемая главная
+const HSEC=[['quote','Фраза дня',quoteCard],['month','Итоги месяца',monthCard],['hero','Профиль',heroCard],['level','Уровень игрока',levelCard],['gift','Редкий подарок',giftCard],['hint','Подсказки',hintCard],['rank','Ранг недели',rankCard],['sched','Расписание на сегодня',scheduleCard],['work','Кнопка тренировки',workCard],['streak','Серия по плану',streakCard],['quest','Квесты недели',questCard],['paths','Мой путь рангов',pathCard],['map','Карта',mapCard]];
+function homeCfg(){
+  const c=S.home=S.home&&typeof S.home==='object'?S.home:{},ids=HSEC.map(x=>x[0]);
+  c.order=Array.isArray(c.order)?c.order.filter(x=>ids.includes(x)):[];ids.forEach(x=>{if(!c.order.includes(x))c.order.push(x)});
+  c.hide=Array.isArray(c.hide)?c.hide.filter(x=>ids.includes(x)):[];return c;
+}
+function homeSecs(){const c=homeCfg();return c.order.filter(x=>!c.hide.includes(x)).map(x=>{try{return HSEC.find(h=>h[0]===x)[2]()}catch(e){return ''}}).join('')}
+function moveSec(id,dir){const o=homeCfg().order,i=o.indexOf(id),j=i+dir;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];save();render()}
+function toggleSec(id){const h=homeCfg().hide,i=h.indexOf(id);if(i<0)h.push(id);else h.splice(i,1);save();render()}
+function homecfgView(){
+  const c=homeCfg();
+  return back('Настроить главную')+`<div class="dim" style="margin-bottom:8px">Двигай блоки и скрывай ненужные. Упражнения всегда внизу.</div>`+c.order.map(id=>{const h=HSEC.find(x=>x[0]===id),off=c.hide.includes(id);return `<div class="card flex" style="${off?'opacity:.5':''}"><div class="grow">${h[1]}</div><button class="sec" style="width:44px" onclick="moveSec('${id}',-1)">↑</button><button class="sec" style="width:44px" onclick="moveSec('${id}',1)">↓</button><button class="sec" style="width:74px" onclick="toggleSec('${id}')">${off?'Показать':'Скрыть'}</button></div>`}).join('')+`<button class="sec" onclick="S.home={};save();render()">Сбросить порядок</button>`;
+}
+// путь рангов
+const pathList=()=>Array.isArray(S.paths)?S.paths:(S.paths=[]);
+function pathInfo(p){
+  const e=S.ex.find(x=>x.id===p.id);if(!e)return null;
+  const tg=need(e,p.r),cur=record(e),span=Math.max(1,p.end-p.start),el=Math.min(span,Math.max(0,Date.now()-p.start)),plan=p.from+(tg-p.from)*(el/span),weeks=Math.max(1,span/6048e5);
+  return{e,tg,cur,plan,step:(tg-p.from)/weeks,left:Math.max(0,Math.ceil((p.end-Date.now())/864e5)),pct:Math.max(0,Math.min(100,(cur-p.from)/(tg-p.from||1)*100)),done:cur>=tg,diff:cur-plan};
+}
+function addPath(){
+  const e=S.ex[+$('pk').value],r=+$('pr').value,dl=$('pd').value;
+  if(!e||!(r>=1&&r<=6))return;
+  if(!dl||new Date(dl+'T00:00')<=day0(0))return toast('Выбери срок в будущем');
+  if(record(e)>=need(e,r))return toast('Этот ранг у тебя уже есть');
+  pathList().push({id:e.id,r,from:record(e),start:Date.now(),end:new Date(dl+'T00:00').getTime(),paid:false});save();render();toast('Путь создан');
+}
+function delPath(i){if(sure('pp'+i)){pathList().splice(i,1);save();render()}}
+function pathTick(){
+  const g=game();let ch=false;
+  pathList().forEach(p=>{const i=pathInfo(p);if(i&&i.done&&!p.paid){p.paid=true;g.daily+=100;ch=true;news.push('🛣️ Путь пройден: «'+i.e.name+' — '+RANKS[p.r][0]+'» +100 $')}});
+  if(ch){S.t=Date.now();keep();push()}
+}
+function pathRow(p,k){
+  const i=pathInfo(p);if(!i)return '';
+  const u=esc(i.e.unit),st=i.done?'✅ Цель достигнута':i.left<=0?'⌛ Срок вышел':i.diff>=0?`🟢 По графику, опережаешь на ${fmt(Math.round(i.diff*10)/10)} ${u}`:`🟠 Отстаёшь на ${fmt(Math.round(-i.diff*10)/10)} ${u}`;
+  return `<div class="card"><div class="flex"><div class="grow"><h3>${esc(i.e.name)} → ${RANKS[p.r][0]}</h3><div class="dim">${fmt(i.cur)} / ${fmt(i.tg)} ${u} · осталось ${i.left} дн.</div></div><button class="sec" style="width:44px" onclick="delPath(${k})">✕</button></div>${bar(i.pct,RANKS[p.r][1])}<div>${st}</div>${i.done||i.left<=0?'':`<div class="dim">Шаг на неделю: +${fmt(Math.round(i.step*10)/10)} ${u}. Сегодня по плану: ${fmt(Math.round(i.plan*10)/10)} ${u}</div>`}</div>`;
+}
+function pathsView(){
+  const list=pathList();
+  return back('Мой путь рангов')+(list.map(pathRow).join('')||'<div class="card dim">Пока нет путей. Выбери упражнение, ранг и срок, а приложение покажет недельный шаг и скажет, идёшь ли ты по графику. За пройденный путь +100 $.</div>')+`<div class="card"><h2>Новый путь</h2><label>Упражнение<select id="pk">${S.ex.map((e,k)=>`<option value="${k}">${esc(e.name)}</option>`).join('')}</select></label><label>Цель<select id="pr">${[1,2,3,4,5,6].map(i=>`<option value="${i}">${RANKS[i][0]}</option>`).join('')}</select></label><label>Срок<input id="pd" type="date" min="${iso(day0(1))}"></label><button onclick="addPath()">Создать путь</button></div>`;
+}
+function pathCard(){
+  const act=pathList().map((p,k)=>({p,k,i:pathInfo(p)})).filter(x=>x.i&&!x.i.done&&x.i.left>0).slice(0,2);
+  if(!act.length)return '';
+  return `<div class="card tap" onclick="location.hash='paths'"><h2>🛣️ Мой путь</h2>${act.map(x=>`<div style="margin:6px 0">${esc(x.i.e.name)} → ${RANKS[x.p.r][0]} <span class="dim">· ${x.i.diff>=0?'по графику':'отстаёшь'}</span>${bar(x.i.pct,RANKS[x.p.r][1])}</div>`).join('')}</div>`;
+}
+// журнал
+let jN=14;
+function journalView(){
+  const by={};
+  S.ex.forEach(e=>e.history.forEach(h=>{(by[h.d]=by[h.d]||[]).push({e,h})}));
+  weights().forEach(w=>{(by[w.d]=by[w.d]||[]).push({w:Number(w.w)})});
+  const days=Object.keys(by).sort((a,b)=>toDate(b)-toDate(a));
+  return back('Журнал дня')+(days.slice(0,jN).map(d=>{
+    const dt=toDate(d),pl=sched()[(dt.getDay()+6)%7];
+    return `<div class="card"><h3>${esc(d)} · ${WDN[(dt.getDay()+6)%7]}${pl.name?` <span class="dim">· ${esc(pl.name)}</span>`:''}</h3>${by[d].map(x=>x.w?`<div>⚖️ Вес: <b>${fmt(Number(x.w))} кг</b></div>`:`<div style="margin-top:5px">${x.h.old?'🕰️ ':''}${esc(x.e.name)}: <b>${set(x.e,x.h)}</b>${x.h.note?`<div class="dim">📝 ${esc(x.h.note)}</div>`:''}</div>`).join('')}</div>`}).join('')||'<div class="card dim">Пока пусто. Запиши первый результат.</div>')+(days.length>jN?`<button class="sec" onclick="jN+=14;render()">Показать ещё</button>`:'');
+}
+// режим тренировки
+let wkI=0,wkAll=false;
+function wkList(){const d=sched()[todayIdx()];let ks=d.rest?[]:d.ex.map(id=>S.ex.findIndex(e=>e.id===id)).filter(k=>k>=0);if(!ks.length&&wkAll)ks=S.ex.map((_,k)=>k);return ks}
+function workCard(){
+  const ks=wkList(),d=sched()[todayIdx()];
+  if(!ks.length||d.rest)return '';
+  const left=ks.filter(k=>!todays(S.ex[k]).length).length;
+  return left?`<button onclick="wkI=0;wkFirst();location.hash='workout'" style="margin-bottom:12px">▶ Начать тренировку (${left} упр.)</button>`:'';
+}
+function wkFirst(){const ks=wkList();wkI=Math.max(0,ks.findIndex(k=>!todays(S.ex[k]).length))}
+function workoutView(){
+  const ks=wkList();
+  if(!ks.length)return back('Тренировка дня')+`<div class="card">На сегодня нет плана.<button onclick="wkAll=true;wkI=0;render()">Тренироваться со всеми упражнениями</button><button class="sec" onclick="location.hash='schedule'">Составить расписание</button></div>`;
+  if(wkI>=ks.length)return back('Тренировка дня')+`<div class="card" style="text-align:center"><div style="font-size:50px">🏁</div><h2>Тренировка завершена</h2><div class="dim">Сделано упражнений: ${ks.filter(k=>todays(S.ex[k]).length).length} из ${ks.length}</div><button onclick="wkI=0;render()">Пройти ещё раз</button><button class="sec" onclick="location.hash='home'">На главную</button></div>`;
+  const k=ks[wkI],e=S.ex[k],s=status(e),u=esc(e.unit);
+  return back('Тренировка дня')+`${bar((wkI)/ks.length*100,'#4ade80')}<div class="dim" style="margin:4px 0 10px">Упражнение ${wkI+1} из ${ks.length}</div>
+  <div class="card" style="text-align:center">${medal(s.i,s.n,90)}<h2>${esc(e.name)}</h2><div style="color:${s.color}">${s.name} · рекорд ${fmt(s.v)} ${u}</div><div class="dim">Цель: ${fmt(goalOf(e))} ${u}</div></div>
+  <div class="card">${e.unit==='сек'||e.unit==='мин'?`<div class="watch" id="watch">0:00.0</div><button id="go" class="sec" onclick="stopwatch(${k})">▶ Секундомер</button>`:''}
+  ${e.both?`<label>Вес штанги, кг<input id="kg" inputmode="decimal" value="${lastKg(e)&&fmt(lastKg(e))}"></label><label>Повторы</label>`:''}
+  <div class="row"><button class="sec" onclick="bump(-1)">−1</button><input id="val" inputmode="decimal" placeholder="${e.both?'раз':u}"><button class="sec" onclick="bump(1)">+1</button></div>
+  <div class="row" style="margin-top:6px"><button class="sec" onclick="bump(5)">+5</button><button class="sec" onclick="bump(10)">+10</button><button class="sec" onclick="$('val').value=''">Сброс</button></div>
+  <label>Заметка<input id="note" maxlength="140" placeholder="Что болело, как прошло"></label><input id="sets" type="hidden" value="1"><input id="when" type="hidden" value="">
+  <button onclick="workoutSave(${k})">Записать и дальше</button><button class="sec" onclick="wkI++;render()">Пропустить</button></div>${restCard()}`;
+}
+function workoutSave(k){const n0=S.ex[k].history.length;addResult(k);if(S.ex[k].history.length>n0){wkI++;render()}}
+
 // инвентарь украшений
 function invView(){
   const g=game();
@@ -1591,7 +1694,7 @@ function render(){
 }
 function draw(){
   if(location.hash.startsWith('#book'))S.bookSeen=today();
-  migrate();if(S.profile){ids();safe(passTick);safe(weekTick);safe(eventTick);safe(pstrTick);safe(giftTick);safe(collectionTick);safe(questTick);safe(monthPopTick);safe(boxConvert);safe(mapTick);if(!weights().length){S.weights=[{d:today(),w:S.profile.w}];keep()}sync()}decorate();clearInterval(timer);timer=null;
+  migrate();if(S.profile){ids();safe(passTick);safe(weekTick);safe(eventTick);safe(pstrTick);safe(giftTick);safe(pathTick);safe(burgerTick);safe(collectionTick);safe(questTick);safe(monthPopTick);safe(boxConvert);safe(mapTick);if(!weights().length){S.weights=[{d:today(),w:S.profile.w}];keep()}sync()}decorate();clearInterval(timer);timer=null;
   const [page,k]=location.hash.slice(1).split('-');
   let html;
   if(!S.profile)html=profileView();
@@ -1602,6 +1705,10 @@ function draw(){
   else if(page==='radar')html=radarView();
   else if(page==='stats')html=statsView();
   else if(page==='warm')html=warmView();
+  else if(page==='journal')html=journalView();
+  else if(page==='workout')html=workoutView();
+  else if(page==='paths')html=pathsView();
+  else if(page==='homecfg')html=homecfgView();
   else if(page==='report')html=reportView();
   else if(page==='fame')html=fameView();
   else if(page==='timer')html=timerView();
@@ -1620,7 +1727,7 @@ function draw(){
   else if(page==='shop')html=shopView(k);
   else html=({profile:profileView,records:recordsView,add:addView}[page]||homeView)();
   $('app').innerHTML=html;flushNews();
-  $('nav').innerHTML=S.profile?[['home','home','Главная'],['records','trophy','Рекорды'],['pass','pass','Пропуск'],['shop','cart','Магазин'],['profile','user','Профиль'],['other','grid','Другое']].map(n=>`<a href="#${n[0]}" class="${(page||'home')===n[0]?'on':''}"><span>${ic(n[1],23)}</span>${n[2]}</a>`).join(''):'';
+  $('nav').innerHTML=S.profile?[['home','home','Главная'],['records','trophy','Рекорды'],['pass','pass','Пропуск'],['shop','cart','Магазин'],['profile','user','Профиль']].map(n=>`<a href="#${n[0]}" class="${(page||'home')===n[0]?'on':''}"><span>${ic(n[1],23)}</span>${n[2]}</a>`).join(''):'';
 }
 // анимации перелистывания: направление зависит от порядка вкладок
 const ORDER={home:0,records:1,pass:2,shop:3,profile:4,other:5};
