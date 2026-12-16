@@ -117,7 +117,7 @@ function fixApp(){
 window.onerror=function(m,src,line){lastError=m+' (строка '+line+')';if(!document.getElementById('app')||!document.getElementById('app').innerHTML)setTimeout(function(){rescue()},0)};
 setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.trim())rescue()},3500);
 </script>
-<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">4.2</small><div class="load"><i></i></div></div>
+<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">4.21</small><div class="load"><i></i></div></div>
 <div id="rest" onclick="stopRest()"></div><div id="fx"></div><div id="app"></div><nav id="nav"></nav><div id="toast"></div>
 <script>
 stage='код загружен';
@@ -232,7 +232,7 @@ function chart(e){
 // экраны
 function profileView(){
   const p=S.profile||{};
-  return `<h1>${S.profile?'Профиль':'Добро пожаловать 👋'}</h1>${S.profile?`<button style="margin-bottom:12px" onclick="location.hash='inv'">🎒 Инвентарь</button>`+aboutCard()+showCard()+`<button class="sec" style="margin-bottom:12px" onclick="location.hash='log'">📋 Changelog · версия ${LOG[0][0]}</button>`+wardrobe():''}<div class="card"><h2>О тебе</h2>
+  return `<h1>${S.profile?'Профиль':'Добро пожаловать 👋'}</h1>${S.profile?`<button style="margin-bottom:12px" onclick="location.hash='inv'">🎒 Инвентарь</button>`+showCard()+`<button class="sec" style="margin-bottom:12px" onclick="location.hash='log'">📋 Changelog · версия ${LOG[0][0]}</button>`+wardrobe():''}<div class="card"><h2>О тебе</h2>
   <label>Возраст<input id="age" inputmode="numeric" value="${esc(p.age||'')}"></label>
   <label>Рост, см<input id="h" inputmode="decimal" value="${esc(p.h||'')}"></label>
   <label>Вес, кг<input id="w" inputmode="decimal" value="${esc(p.w||'')}"></label>
@@ -298,8 +298,9 @@ function claim(){
   if(d.done)return toast('Сегодняшний приз уже получен');
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
-const LOGTYPE={'4.2':'Большое обновление','4.1':'Большое обновление','4.0':'Большое обновление','3.8':'Большое обновление','3.71':'Маленькое обновление','3.7':'Среднее обновление','3.6':'Среднее обновление','3.5':'Среднее обновление','3.4':'Среднее обновление','3.3':'Среднее обновление','3.2':'Большое обновление','3.21':'Маленькое обновление','3.1':'Среднее обновление','3.03':'Багфикс','3.02':'Багфикс','3.01':'Багфикс','3.0':'Большое обновление'};
+const LOGTYPE={'4.21':'Маленькое обновление','4.2':'Большое обновление','4.1':'Большое обновление','4.0':'Большое обновление','3.8':'Большое обновление','3.71':'Маленькое обновление','3.7':'Среднее обновление','3.6':'Среднее обновление','3.5':'Среднее обновление','3.4':'Среднее обновление','3.3':'Среднее обновление','3.2':'Большое обновление','3.21':'Маленькое обновление','3.1':'Среднее обновление','3.03':'Багфикс','3.02':'Багфикс','3.01':'Багфикс','3.0':'Большое обновление'};
 const LOG=[
+  ['4.21','16.12.2026',['Блок «Обо мне» убран из профиля, он доступен в меню']],
   ['4.2','16.12.2026',['Большой сезон на 3 месяца: общая цель, церемония в конце, титул навсегда','Редкость достижений (Обычное, Редкое, Эпическое, Легендарное) и витрина в профиле','Магазин: платные темы оформления целиком (9 тем)','Магазин: живой профиль, анимированная аватарка (7 эффектов)'],'Большое обновление'],
   ['4.1','16.12.2026',['Главная разбита на разделы: Главное, Сегодня, Прогресс, Дополнительно','Плашки перетаскиваются между разделами (меню → Настроить главную)','Престиж после МАКС х5: сброс ранга, значок ✦, титул и награда','Древо навыков: 5 веток с наградой за каждый навык','Лиги: 6 лиг, очки за месяц, повышение и понижение'],'Большое обновление'],
   ['4.0','16.12.2026',['Новое меню: три полоски слева сверху открывают всё остальное, снизу остались главные вкладки','Настраиваемая главная: двигай и скрывай блоки','Мой путь рангов: цель, срок, недельный шаг и «по графику / отстаёшь»','Журнал дня: вся история с заметками и весом в одной ленте','Тренировка дня: проходишь упражнения плана по одному'],'Большое обновление'],
@@ -1368,7 +1369,7 @@ function medal(i,n,size,dsg){
 }
 
 // ---------- 4.0: меню, настраиваемая главная, путь рангов, журнал, режим тренировки ----------
-const MENU=[['schedule','flag','Расписание'],['workout','flag','Тренировка дня'],['journal','plan','Журнал дня'],['paths','trophy','Мой путь рангов'],['stats','chart','Аналитика'],['radar','chart','Радар силы'],['fame','trophy','Стена славы'],['report','chart','Отчёт недели'],['week','chart','Итоги 7 дней'],['month','film','Итоги месяца'],['map','map','Карта'],['plan','plan','План'],['book','book','Книга упражнений'],['calendar','calendar','Календарь'],['weight','scale','Вес'],['warm','flag','Разминка'],['timer','grid','Таймер'],['other','grid','Призы и задания'],['league','trophy','Лиги'],['showcase','trophy','Витрина'],['tree','map','Древо навыков'],['homecfg','grid','Настроить главную'],['log','book','Changelog']];
+const MENU=[['schedule','flag','Расписание'],['workout','flag','Тренировка дня'],['journal','plan','Журнал дня'],['paths','trophy','Мой путь рангов'],['stats','chart','Аналитика'],['radar','chart','Радар силы'],['fame','trophy','Стена славы'],['report','chart','Отчёт недели'],['week','chart','Итоги 7 дней'],['month','film','Итоги месяца'],['map','map','Карта'],['plan','plan','План'],['book','book','Книга упражнений'],['calendar','calendar','Календарь'],['weight','scale','Вес'],['warm','flag','Разминка'],['timer','grid','Таймер'],['other','grid','Призы и задания'],['about','user','Обо мне (имя, дата рождения)'],['league','trophy','Лиги'],['showcase','trophy','Витрина'],['tree','map','Древо навыков'],['homecfg','grid','Настроить главную'],['log','book','Changelog']];
 // выдвижное меню
 (()=>{
   const st=document.createElement('style');
@@ -1894,6 +1895,7 @@ function draw(){
   else if(page==='homecfg')html=homecfgView();
   else if(page==='league')html=leagueView();
   else if(page==='tree')html=treeView();
+  else if(page==='about')html=back('Обо мне')+aboutCard();
   else if(page==='showcase')html=showcaseView();
   else if(page==='report')html=reportView();
   else if(page==='fame')html=fameView();
