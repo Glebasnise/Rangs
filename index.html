@@ -117,7 +117,7 @@ function fixApp(){
 window.onerror=function(m,src,line){lastError=m+' (строка '+line+')';if(!document.getElementById('app')||!document.getElementById('app').innerHTML)setTimeout(function(){rescue()},0)};
 setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.trim())rescue()},3500);
 </script>
-<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">3.6</small><div class="load"><i></i></div></div>
+<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">3.7</small><div class="load"><i></i></div></div>
 <div id="rest" onclick="stopRest()"></div><div id="fx"></div><div id="app"></div><nav id="nav"></nav><div id="toast"></div>
 <script>
 stage='код загружен';
@@ -297,6 +297,7 @@ function claim(){
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
 const LOG=[
+  ['3.7','16.12.2026',['Бандлы в магазине со скидкой 30%','Коллекции: бонус за полный набор']],
   ['3.6','15.12.2026',['Недельные квесты','Редкие значки','Дуэль с собой']],
   ['3.5','15.12.2026',['Шаблоны расписания','Разминки под сегодняшний день','Цель на сегодня в подсказках']],
   ['3.4','15.12.2026',['Уровень игрока','Аналитика: тепловая карта, лучший день, график роста, прогноз, сравнение месяцев']],
@@ -1268,6 +1269,31 @@ function duelCard(){
   return `<div class="card"><h2>⚔️ Дуэль с собой</h2><div class="dim">Твой результат за 7 дней против того, что было неделю назад</div>${rows||'<div class="dim">Нужны записи старше недели и свежие записи</div>'}</div>`;
 }
 
+// ---------- 3.7: бандлы и коллекции ----------
+const BUNDLE_DEF=[['Стартовый набор',['avatar3','frame2','color2']],['Огненный',['avatar12','frame30','color5','fx2']],['Ледяной',['avatar20','frame34','color9','bg4']],['Королевский',['avatar30','frame44','color7','bg6','fx3']],['Тёмная сторона',['avatar9','frame48','color11','bg8','fx1']],['Полный комплект',['avatar40','frame52','card2','color13','bg10','fx4']]]
+let _B=null;const B=()=>_B||(_B=BUNDLE_DEF
+  .map(b=>({name:b[0],ids:b[1].filter(id=>ITEMS[id]&&ITEMS[id].price&&!ITEMS[id].pass)})).filter(b=>b.ids.length>=3));
+const bundleCost=b=>{const g=game();return Math.round(b.ids.filter(id=>!g.owned.includes(id)).reduce((a,id)=>a+ITEMS[id].price,0)*.7)};
+function buyBundle(k){
+  const b=B()[k],g=game(),c=bundleCost(b);
+  if(!c)return toast('Уже всё куплено');
+  if(coins()<c)return toast('Не хватает '+(c-coins())+' $');
+  if(!sure('bb'+k,'Нажми ещё раз, чтобы купить набор'))return;
+  g.spent+=c;b.ids.forEach(id=>{if(!g.owned.includes(id))g.owned.push(id)});save();render();toast('Набор куплен!');
+}
+function collectionTick(){
+  const g=game();S.colGot=Array.isArray(S.colGot)?S.colGot:[];let ch=false;
+  B().forEach((b,k)=>{if(!S.colGot.includes(k)&&b.ids.every(id=>g.owned.includes(id))){S.colGot.push(k);g.daily+=50;ch=true;news.push('🧩 Коллекция «'+b.name+'» собрана: +50 $')}});
+  if(ch){S.t=Date.now();keep();push()}
+}
+function bundleView(){
+  const g=game();
+  return `<div class="dim" style="margin:8px 0">Набор на 30% дешевле, чем по отдельности. Собрал все предметы набора — бонус 50 $ (даже если купил по одному).</div>`+B().map((b,k)=>{
+    const have=b.ids.filter(id=>g.owned.includes(id)).length,c=bundleCost(b),full=b.ids.reduce((a,id)=>a+ITEMS[id].price,0);
+    return `<div class="card"><h3>🎁 ${b.name}</h3><div style="font-size:30px;margin:6px 0">${b.ids.map(id=>{const i=ITEMS[id];return i.cat==='avatar'?i.value:{frame:'🖼️',color:'🎨',bg:'🌄',card:'🃏',fx:'✨'}[i.cat]}).join(' ')}</div>${bar(have/b.ids.length*100,'#f5c542')}<div class="dim">Собрано ${have}/${b.ids.length}${S.colGot&&S.colGot.includes(k)?' · коллекция ✅':''}</div>
+    <button class="${c?'':'sec'}" onclick="buyBundle(${k})">${c?'Купить набор за '+c+' $ <s style="opacity:.6">'+full+'</s>':'✓ Набор собран'}</button></div>`}).join('');
+}
+
 // инвентарь украшений
 function invView(){
   const g=game();
@@ -1393,12 +1419,15 @@ function wardrobe(){
   return heroCard()+`<div class="card"><h2>Ник</h2><input id="nick" maxlength="20" value="${esc(g.nick)}"><button class="sec" onclick="saveNick()">Сохранить ник</button></div>
   <div class="card"><h2>Титулы</h2><div class="dim">Даются за МАКС и свои достижения. Нажми, чтобы надеть, нажми ещё раз, чтобы снять.</div>${all.map(t=>{const has=g.titles.includes(t),on=g.use.title===t;const how=hint[t]||'';return `<div class="step ${has?'tap':'no'} ${on?'now':''}" style="border-color:#f5c542" ${has?`onclick="wearTitle(${g.titles.indexOf(t)})"`:''}><span>${has?'🏷':'🔒'} ${esc(t)}<br><span class="dim">${esc(how)}</span></span><b>${on?'✓':''}</b></div>`}).join('')}</div>`;
 }
+const shopChips=cat=>`<div class="chips">${CATS.map(c=>`<a href="#shop-${c[0]}" class="${c[0]===cat?'on':''}">${c[1]}</a>`).join('')}<a href="#shop-bundle" class="${cat==='bundle'?'on':''}">🎁 Бандлы</a></div>`;
+const shopHead=cat=>`<h1>Магазин</h1><button class="sec" style="margin-bottom:12px" onclick="location.hash='inv'">🎒 Мой инвентарь</button><div class="card"><div class="big">${coins()} $</div></div>${shopChips(cat)}`;
 function shopView(cat){
+  if(cat==='bundle')return shopHead('bundle')+bundleView();
   if(!CATS.some(c=>c[0]===cat))cat='avatar';
   const g=game(),list=Object.values(ITEMS).filter(i=>i.cat===cat&&(!i.pass||g.owned.includes(i.id)));
   const preview=i=>i.cat==='avatar'?`<div class="pv" style="font-size:36px">${i.value}</div>`:i.cat==='frame'?`<div class="pv">${avatar(worn('avatar').value,i.value,50)}</div>`:i.cat==='color'?`<div class="pv" style="font-size:22px;font-weight:800"><span style="${i.value}">${esc(g.nick)}</span></div>`:i.cat==='fx'?`<div class="pv" style="font-size:34px">${i.value||'∅'}</div>`:`<div class="pv" style="background:${i.value};border:1px solid #444c66"></div>`;
   return `<h1>Магазин</h1><button class="sec" style="margin-bottom:12px" onclick="location.hash='inv'">🎒 Мой инвентарь</button><div class="card"><div class="big">${coins()} $</div><div class="dim">Ежедневный приз, +10 за тренировку и награды за ранги</div></div>
-  <div class="chips">${CATS.map(c=>`<a href="#shop-${c[0]}" class="${c[0]===cat?'on':''}">${c[1]}</a>`).join('')}</div>
+  ${shopChips(cat)}
   <div class="dim" style="margin:8px 0">Товаров: ${list.length} из ${Object.keys(ITEMS).length}</div>
   <div class="shop">${list.map(i=>{const own=!i.price||g.owned.includes(i.id),on=worn(cat).id===i.id&&(cat!=='frame'||g.use.frame===i.id);return `<div class="card">${preview(i)}<div class="dim">${cat==='avatar'?'Аватарка':i.name}</div><button class="${own?'sec':''}" onclick="buy('${i.id}')">${on?'✓ Надето':own?'Надеть':i.price+' $'}</button></div>`}).join('')}</div>`;
 }
@@ -1489,7 +1518,7 @@ function render(){
 }
 function draw(){
   if(location.hash.startsWith('#book'))S.bookSeen=today();
-  migrate();if(S.profile){ids();safe(passTick);safe(weekTick);safe(eventTick);safe(pstrTick);safe(giftTick);safe(questTick);safe(monthPopTick);safe(boxConvert);safe(mapTick);if(!weights().length){S.weights=[{d:today(),w:S.profile.w}];keep()}sync()}decorate();clearInterval(timer);timer=null;
+  migrate();if(S.profile){ids();safe(passTick);safe(weekTick);safe(eventTick);safe(pstrTick);safe(giftTick);safe(collectionTick);safe(questTick);safe(monthPopTick);safe(boxConvert);safe(mapTick);if(!weights().length){S.weights=[{d:today(),w:S.profile.w}];keep()}sync()}decorate();clearInterval(timer);timer=null;
   const [page,k]=location.hash.slice(1).split('-');
   let html;
   if(!S.profile)html=profileView();
