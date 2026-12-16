@@ -117,7 +117,7 @@ function fixApp(){
 window.onerror=function(m,src,line){lastError=m+' (строка '+line+')';if(!document.getElementById('app')||!document.getElementById('app').innerHTML)setTimeout(function(){rescue()},0)};
 setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.trim())rescue()},3500);
 </script>
-<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">3.8</small><div class="load"><i></i></div></div>
+<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">3.9</small><div class="load"><i></i></div></div>
 <div id="rest" onclick="stopRest()"></div><div id="fx"></div><div id="app"></div><nav id="nav"></nav><div id="toast"></div>
 <script>
 stage='код загружен';
@@ -218,7 +218,7 @@ function streak(){
 }
 
 // элементы
-function medal(i,n,size){
+function medalOld(i,n,size){
   return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="flex:none"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="${RANKS[i][1]}"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="${n?62:64}" text-anchor="middle" font-size="${n?30:40}" font-weight="800" fill="${RANKS[i][1]}">${n?'х'+n:i===6?'★':i||'–'}</text></svg>`;
 }
 const bar=(pct,color)=>`<div class="bar"><i style="width:${pct}%;background:${color}"></i></div>`;
@@ -298,7 +298,9 @@ function claim(){
   if(d.done)return toast('Сегодняшний приз уже получен');
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
+const LOGTYPE={'3.8':'Большое обновление','3.71':'Маленькое обновление','3.7':'Среднее обновление','3.6':'Среднее обновление','3.5':'Среднее обновление','3.4':'Среднее обновление','3.3':'Среднее обновление','3.2':'Большое обновление','3.21':'Маленькое обновление','3.1':'Среднее обновление','3.03':'Багфикс','3.02':'Багфикс','3.01':'Багфикс','3.0':'Большое обновление'};
 const LOG=[
+  ['3.9','16.12.2026',['Магазин: вкладка «Медали», 11 дизайнов рангов (щит, кристалл, корона, неон и др.)','Дизайн медали меняется везде: главная, рекорды, стена славы','В Changelog у версий теперь указан тип обновления'],'Среднее обновление'],
   ['3.8','16.12.2026',['Заметки к результатам','Отчёт недели','Цель по весу тела','Стена славы','Анимация нового ранга','Поиск упражнений','Больше фонов, карточек и бандлов','Случайная фраза при запуске']],
   ['3.71','16.12.2026',['Быстрые кнопки +5, +10 и сброс при записи результата']],
   ['3.7','16.12.2026',['Бандлы в магазине со скидкой 30%','Коллекции: бонус за полный набор']],
@@ -336,7 +338,7 @@ const LOG=[
   ['1.0','13.12.2026',['Ранги, секундомер, графики, рекорды и достижения']]
 ];
 function logView(){
-  return `<button class="sec" onclick="location.hash='profile'">← Назад</button><h1 style="margin-top:14px">Changelog</h1>${LOG.map(v=>`<div class="card"><h2>Версия ${v[0]}</h2><div class="dim">${v[1]}</div>${v[2].map(t=>`<div style="margin-top:8px">• ${t}</div>`).join('')}</div>`).join('')}`;
+  return `<button class="sec" onclick="location.hash='profile'">← Назад</button><h1 style="margin-top:14px">Changelog</h1>${LOG.map(v=>`<div class="card"><h2>Версия ${v[0]}${(v[3]||LOGTYPE[v[0]])?` <span style="font-size:12px;padding:2px 8px;border-radius:10px;background:#2a3050;color:#9db0ff">${v[3]||LOGTYPE[v[0]]}</span>`:''}</h2><div class="dim">${v[1]}</div>${v[2].map(t=>`<div style="margin-top:8px">• ${t}</div>`).join('')}</div>`).join('')}`;
 }
 
 // ---------- достижения и свои цели ----------
@@ -1336,6 +1338,32 @@ function rankFx(b){
   setTimeout(()=>o.remove(),3200);
 }
 
+// ---------- 3.9: дизайны медалей ----------
+const MBG='#10131c';
+const star=(cx,cy,r,n,ri)=>Array.from({length:n*2},(_,i)=>{const a=-Math.PI/2+i*Math.PI/n,rr=i%2?ri:r;return (cx+Math.cos(a)*rr).toFixed(1)+','+(cy+Math.sin(a)*rr).toFixed(1)}).join(' ');
+const MEDALD=[
+['Классика (текущий)','Шестиугольник с внутренней тёмной плашкой',(c,i)=>`<path d="M50 3 91 26v48L50 97 9 74V26Z" fill="${c}"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="${MBG}"/><text x="50" y="64" text-anchor="middle" font-size="40" font-weight="800" fill="${c}">§L§</text>`],
+['Щит','Геральдический щит с блеском',(c,i)=>`<path d="M50 4 88 16v32c0 24-16 40-38 48C28 88 12 72 12 48V16Z" fill="${c}"/><path d="M50 12 80 22v26c0 18-12 32-30 39C32 80 20 66 20 48V22Z" fill="${MBG}"/><path d="M50 12 80 22v10L50 22Z" fill="#fff3"/><text x="50" y="62" text-anchor="middle" font-size="34" font-weight="800" fill="${c}">§L§</text>`],
+['Круг с лавром','Круглая медаль, по бокам листья',(c,i)=>`<circle cx="50" cy="50" r="44" fill="${c}"/><circle cx="50" cy="50" r="35" fill="${MBG}"/>${[-1,1].map(s=>[0,1,2,3,4].map(k=>`<ellipse cx="${50+s*(38-k*1.5)}" cy="${72-k*11}" rx="3.5" ry="8" fill="${c}" transform="rotate(${s*(-20-k*8)} ${50+s*(38-k*1.5)} ${72-k*11})"/>`).join('')).join('')}<text x="50" y="61" text-anchor="middle" font-size="34" font-weight="800" fill="${c}">§L§</text>`],
+['Кристалл','Огранённый драгоценный камень',(c,i)=>`<path d="M26 10h48l20 26-44 56L6 36Z" fill="${c}"/><path d="M26 10h48L50 36Z" fill="#fff5"/><path d="M6 36h88L50 92Z" fill="#0003"/><path d="M26 10 50 36 6 36Z" fill="#fff2"/><text x="50" y="62" text-anchor="middle" font-size="26" font-weight="800" fill="${MBG}">§L§</text>`],
+['Звезда','Многолучевая звезда, лучей больше с рангом',(c,i)=>`<polygon points="${star(50,52,46,5+Math.min(i,5),30)}" fill="${c}"/><circle cx="50" cy="52" r="22" fill="${MBG}"/><text x="50" y="62" text-anchor="middle" font-size="28" font-weight="800" fill="${c}">§L§</text>`],
+['Крылья','Эмблема с крыльями, число перьев растёт',(c,i)=>`${[-1,1].map(s=>Array.from({length:2+Math.min(i,3)},(_,k)=>`<path d="M${50+s*18} ${46+k*5} q${s*22} ${-14-k*3} ${s*36} ${-24+k*10} q${-s*10} ${22} ${-s*36} ${26}Z" fill="${c}" opacity="${1-k*.12}"/>`).join('')).join('')}<circle cx="50" cy="54" r="20" fill="${c}"/><circle cx="50" cy="54" r="15" fill="${MBG}"/><text x="50" y="62" text-anchor="middle" font-size="22" font-weight="800" fill="${c}">§L§</text>`],
+['Корона','Корона, зубцы по рангу',(c,i)=>`<path d="M10 78 6 30l26 22 18-34 18 34 26-22-4 48Z" fill="${c}"/><rect x="10" y="78" width="80" height="10" rx="3" fill="${c}"/><circle cx="50" cy="26" r="${3+i*.4}" fill="#fff"/><text x="50" y="72" text-anchor="middle" font-size="22" font-weight="800" fill="${MBG}">§L§</text>`],
+['Неоновый круг','Тонкое свечение, минимализм',(c,i)=>`<circle cx="50" cy="50" r="40" fill="none" stroke="${c}" stroke-width="5" style="filter:drop-shadow(0 0 6px ${c})"/><circle cx="50" cy="50" r="30" fill="none" stroke="${c}" stroke-width="1.5" opacity=".6"/><text x="50" y="62" text-anchor="middle" font-size="36" font-weight="800" fill="${c}" style="filter:drop-shadow(0 0 5px ${c})">§L§</text>`],
+['Погоны','Нашивка со звёздочками',(c,i)=>`<rect x="14" y="14" width="72" height="72" rx="14" fill="${c}"/><rect x="21" y="21" width="58" height="58" rx="9" fill="${MBG}"/>${Array.from({length:Math.max(1,i)},(_,k)=>`<polygon points="${star(50-(Math.max(1,i)-1)*7+k*14,40,9,5,4)}" fill="${c}"/>`).join('')}<text x="50" y="72" text-anchor="middle" font-size="15" font-weight="800" fill="${c}">§L§</text>`],
+['Пламя','Огненный значок, пламя растёт',(c,i)=>`<path d="M50 6c4 16 24 24 24 48a24 24 0 0 1-48 0c0-12 6-18 10-26 2 8 6 10 8 10-2-14 2-24 6-32Z" fill="${c}"/><path d="M50 40c2 8 12 12 12 24a12 12 0 0 1-24 0c0-6 4-10 6-14 1 4 4 5 4 5-1-6 0-11 2-15Z" fill="${MBG}" opacity=".85"/><text x="50" y="78" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">§L§</text>`],
+['Печать','Круглая печать с зубчатым краем',(c,i)=>`<polygon points="${Array.from({length:32},(_,k)=>{const a=k*Math.PI/16,r=k%2?40:46;return (50+Math.cos(a)*r).toFixed(1)+','+(50+Math.sin(a)*r).toFixed(1)}).join(' ')}" fill="${c}"/><circle cx="50" cy="50" r="33" fill="none" stroke="${MBG}" stroke-width="3"/><text x="50" y="50" text-anchor="middle" font-size="12" font-weight="800" fill="${MBG}">РАНГ</text><text x="50" y="72" text-anchor="middle" font-size="26" font-weight="800" fill="${MBG}">§L§</text>`]
+];
+function medalClassic(i,n,size){return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="flex:none"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="${RANKS[i][1]}"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="${n?62:64}" text-anchor="middle" font-size="${n?30:40}" font-weight="800" fill="${RANKS[i][1]}">${n?'х'+n:i===6?'★':i||'–'}</text></svg>`}
+function medal(i,n,size,dsg){
+  let d=dsg;
+  if(d===undefined){try{const w=worn('medal');d=w&&w.cat==='medal'?Number(w.value)||0:0}catch(e){d=0}}
+  if(!d||!MEDALD[d])return medalClassic(i,n,size);
+  const L=n?'х'+n:i===6?'★':i||'–';
+  let g=MEDALD[d][2](RANKS[i][1],i).replace(/(<text [^>]*?font-size="(\d+)"[^>]*?)>§L§<\/text>/g,(m,t,fs)=>`${String(L).length>1?t+` textLength="${Math.round(String(L).length*fs*.62)}" lengthAdjust="spacingAndGlyphs"`:t}>${L}</text>`);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="flex:none">${g}</svg>`;
+}
+
 // инвентарь украшений
 function invView(){
   const g=game();
@@ -1346,7 +1374,7 @@ function invView(){
   +`<h2>Титулы · ${g.titles.length}</h2><div class="card">${g.titles.map((t,k)=>`<div class="step" style="border-color:#f5c542" onclick="wearTitle(${k})"><span>🏷 ${esc(t)}</span><b>${g.use.title===t?'Снять':'Надеть'}</b></div>`).join('')||'<div class="dim">Пока нет титулов</div>'}</div>`;
 }
 function wear(id){const g=game(),i=ITEMS[id];if(!i)return;if(g.use[i.cat]===id)delete g.use[i.cat];else g.use[i.cat]=id;save();render()}
-const preview=i=>i.cat==='avatar'?`<div class="pv" style="font-size:36px">${i.value}</div>`:i.cat==='frame'?`<div class="pv">${avatar(worn('avatar').value,i.value,50)}</div>`:i.cat==='color'?`<div class="pv" style="font-size:22px;font-weight:800"><span style="${i.value}">${esc(game().nick)}</span></div>`:i.cat==='fx'?`<div class="pv" style="font-size:34px">${i.value||'∅'}</div>`:`<div class="pv" style="background:${i.value};border:1px solid #444c66"></div>`;
+const preview=i=>i.cat==='medal'?`<div class="pv">${medal(4,0,56,Number(i.value))}</div>`:i.cat==='avatar'?`<div class="pv" style="font-size:36px">${i.value}</div>`:i.cat==='frame'?`<div class="pv">${avatar(worn('avatar').value,i.value,50)}</div>`:i.cat==='color'?`<div class="pv" style="font-size:22px;font-weight:800"><span style="${i.value}">${esc(game().nick)}</span></div>`:i.cat==='fx'?`<div class="pv" style="font-size:34px">${i.value||'∅'}</div>`:`<div class="pv" style="background:${i.value};border:1px solid #444c66"></div>`;
 
 // ---------- пропуск по эскизу ----------
 const eventBox=(ev)=>{const done=evDone().includes(ev.id),cur=Math.min(eventCur(ev),ev.target);return `<b class="evn">${ev.name}</b><div>${ev.text}</div>${bar(done?100:cur/ev.target*100,'#ff4f73')}<div class="dim">${done?'✅ Выполнено':cur+' из '+ev.target+' · '+(ev.title?ev.prize+' $ и титул':ev.gift?'украшение':ev.prize+' $')}</div>`};
@@ -1394,7 +1422,7 @@ function chancesView(){
 }
 
 // ---------- валюта, магазин, украшения, титулы ----------
-const CATS=[['avatar','Аватарки'],['frame','Рамки'],['bg','Фоны'],['card','Карточки'],['color','Цвет ника'],['fx','Эффекты']];
+const CATS=[['avatar','Аватарки'],['frame','Рамки'],['bg','Фоны'],['card','Карточки'],['color','Цвет ника'],['fx','Эффекты'],['medal','Медали']];
 const ITEMS={};
 function item(cat,n,name,value,price){ITEMS[cat+n]={id:cat+n,cat,name,value,price}}
 '🙂 😎 🤠 🥷 🧙 🦸 🤖 👽 👻 💀 🎃 🐱 🐶 🦊 🐺 🦁 🐯 🐻 🐼 🐨 🐸 🐵 🦍 🐲 🐉 🦅 🦉 🦈 🐊 🦂 🐍 🦄 🐝 🐙 🦖 🦏 🐂 🐗 🦬 🐧 🔥 ⚡ 🌟 🌙 🌋 🌪 💎 👑 🏆 🥇 💪 🏋 🤸 🚀 🛡 ⚔'.split(' ').forEach((a,i)=>item('avatar',i,a,a,i?30+Math.floor(i/8)*30:0));
@@ -1404,6 +1432,7 @@ const TINTS=[['Белая','#eef0f7'],['Красная','#ff4f5e'],['Алая','
 [['Обычные','#1d2130','#161924'],['Синие','#182a52','#111b36'],['Зелёные','#163a2a','#0f261c'],['Красные','#40191f','#2a1014'],['Фиолетовые','#2d1d4d','#1d1333'],['Бирюзовые','#10393d','#0b2528'],['Золотые','#3d3112','#29210c'],['Розовые','#43203a','#2c1526'],['Коричневые','#3a281b','#261a11'],['Серые','#2b2f38','#1d2027'],['Чёрные','#101010','#080808'],['Стеклянные','#ffffff1c','#ffffff0a'],['Космические','#241a5e','#0d1b3d'],['Закатные','#4a2140','#3d2414']].forEach((c,i)=>item('card',i,c[0],`linear-gradient(160deg,${c[1]},${c[2]})`,i?80+i*15:0));
 [['Космос','#1a0f3a','#04030d'],['Туманность','#3a1250','#0a0414'],['Северное сияние','#0d4a3f','#04121a'],['Пустыня','#5a3a14','#1a0f05'],['Вулкан','#5a1608','#120402'],['Айсберг','#143a52','#06141f'],['Джунгли','#0f4a1c','#041208'],['Сумерки','#2a1a52','#0b0718'],['Кибер','#0a3a4a','#1a0a3a'],['Золотой час','#5a4310','#1a1204'],['Сталь','#2a2f3a','#0c0e12'],['Кровавая луна','#4a0d12','#0d0204']].forEach((b,i)=>item('bg',100+i,b[0],`linear-gradient(170deg,${b[1]},${b[2]})`,90+i*8));
 [['Стальные','#2a3140','#171b24'],['Лавовые','#4a1a0c','#240c05'],['Ледяные','#12404f','#0a2029'],['Лесные','#14401f','#0a2010'],['Космические','#2a1650','#10082a'],['Золотая рамка','#4a3a0e','#251d06'],['Закатные','#4a1e3a','#2a0f20'],['Кибер','#0c3d44','#1c0c44']].forEach((c,i)=>item('card',100+i,c[0],`linear-gradient(160deg,${c[1]},${c[2]})`,110+i*10));
+MEDALD.forEach((d,j)=>item('medal',j,d[0],j,j?120+j*15:0));
 TINTS.forEach((t,i)=>item('color',i,t[0],`color:${t[1]}`,i?40+i*5:0));
 [['Огненный','#ff3d3d,#ffd23d'],['Ледяной','#8ef,#77f'],['Радуга','red,orange,yellow,lime,cyan,violet'],['Неоновый','#0ff,#f0f'],['Золотой слиток','#a67c00,#fff2b0,#a67c00'],['Ядовитый','#b6f23a,#2ee6c5'],['Закатный','#ff8a2a,#ff2e88,#a86bff'],['Серебряный','#777,#fff,#777']].forEach((g,i)=>item('color',14+i,g[0],`background:linear-gradient(90deg,${g[1]});-webkit-background-clip:text;background-clip:text;color:transparent`,200+i*30));
 [['Без эффекта',''],['Снег','❄'],['Звёзды','⭐'],['Огоньки','🔥'],['Молнии','⚡'],['Сердца','❤'],['Листья','🍁'],['Сакура','🌸'],['Пузыри','🫧'],['Монеты','🪙'],['Алмазы','💎'],['Короны','👑'],['Гантели','🏋'],['Конфетти','🎉'],['Призраки','👻'],['Метеоры','☄'],['Бабочки','🦋'],['Мячи','⚽']].forEach((f,i)=>item('fx',i,f[0],f[1],i?150+i*20:0));
@@ -1469,7 +1498,7 @@ function shopView(cat){
   if(cat==='bundle')return shopHead('bundle')+bundleView();
   if(!CATS.some(c=>c[0]===cat))cat='avatar';
   const g=game(),list=Object.values(ITEMS).filter(i=>i.cat===cat&&(!i.pass||g.owned.includes(i.id)));
-  const preview=i=>i.cat==='avatar'?`<div class="pv" style="font-size:36px">${i.value}</div>`:i.cat==='frame'?`<div class="pv">${avatar(worn('avatar').value,i.value,50)}</div>`:i.cat==='color'?`<div class="pv" style="font-size:22px;font-weight:800"><span style="${i.value}">${esc(g.nick)}</span></div>`:i.cat==='fx'?`<div class="pv" style="font-size:34px">${i.value||'∅'}</div>`:`<div class="pv" style="background:${i.value};border:1px solid #444c66"></div>`;
+  const preview=i=>i.cat==='medal'?`<div class="pv">${medal(4,0,56,Number(i.value))}</div>`:i.cat==='avatar'?`<div class="pv" style="font-size:36px">${i.value}</div>`:i.cat==='frame'?`<div class="pv">${avatar(worn('avatar').value,i.value,50)}</div>`:i.cat==='color'?`<div class="pv" style="font-size:22px;font-weight:800"><span style="${i.value}">${esc(g.nick)}</span></div>`:i.cat==='fx'?`<div class="pv" style="font-size:34px">${i.value||'∅'}</div>`:`<div class="pv" style="background:${i.value};border:1px solid #444c66"></div>`;
   return `<h1>Магазин</h1><button class="sec" style="margin-bottom:12px" onclick="location.hash='inv'">🎒 Мой инвентарь</button><div class="card"><div class="big">${coins()} $</div><div class="dim">Ежедневный приз, +10 за тренировку и награды за ранги</div></div>
   ${shopChips(cat)}
   <div class="dim" style="margin:8px 0">Товаров: ${list.length} из ${Object.keys(ITEMS).length}</div>
