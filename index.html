@@ -117,7 +117,7 @@ function fixApp(){
 window.onerror=function(m,src,line){lastError=m+' (строка '+line+')';if(!document.getElementById('app')||!document.getElementById('app').innerHTML)setTimeout(function(){rescue()},0)};
 setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.trim())rescue()},3500);
 </script>
-<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">4.0</small><div class="load"><i></i></div></div>
+<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">4.1</small><div class="load"><i></i></div></div>
 <div id="rest" onclick="stopRest()"></div><div id="fx"></div><div id="app"></div><nav id="nav"></nav><div id="toast"></div>
 <script>
 stage='код загружен';
@@ -198,7 +198,7 @@ function migrate(){
   S.v=5;keep();
 }
 const plus=(e,n)=>Math.ceil(e.max*(1+.25*n));
-const record=e=>e.history.reduce((m,h)=>Math.max(m,h.v),0);
+const record=e=>e.history.reduce((m,h)=>h.arch?m:Math.max(m,h.v),0);
 function status(e){
   const v=record(e);let i=0,n=0;
   for(let k=1;k<7;k++)if(v>=need(e,k))i=k;
@@ -245,7 +245,7 @@ function homeView(){
   return `<h1>Привет${about().name?', '+esc(about().name):''}! 👋</h1>${backupDue()?'<div class="card">💾 Пора сохранить копию рекордов<button onclick="saveFile()">Сохранить в файл</button></div>':''}${noSave?'<div class="card">⚠️ Этот просмотрщик не сохраняет данные. Открой файл в другом браузере.</div>':''}
   ${homeSecs()}
   <div class="grid"><div><b>🔥 ${streak()}</b><span class="dim">дней подряд</span></div><div><b>${S.ex.reduce((a,e)=>a+e.history.length,0)}</b><span class="dim">результатов</span></div><div><b>${st.filter(s=>s.i===6).length}/${st.length}</b><span class="dim">на МАКС</span></div></div>`
-  +filterBar()+(S.ex.length>5?`<input placeholder="🔍 Поиск упражнения" oninput="const q=this.value.trim().toLowerCase();document.querySelectorAll('[data-n]').forEach(c=>c.style.display=c.dataset.n.includes(q)?'':'none')" style="margin-bottom:12px">`:'')+S.ex.map((e,k)=>{const s=st[k];if(!shown(e))return '';return `<div data-n="${esc(e.name.toLowerCase())}" class="card flex tap" onclick="location.hash='ex-${k}'">${medal(s.i,s.n,62)}<div class="grow"><h3>${esc(e.name)}</h3><div style="color:${s.color}">${s.name} · рекорд ${fmt(s.v)} ${esc(e.unit)}</div>${bar(s.pct,s.color)}<div class="dim">Ещё ${fmt(s.to-s.v)} ${esc(e.unit)} до «${s.nextName}»</div></div></div>`}).join('')
+  +filterBar()+(S.ex.length>5?`<input placeholder="🔍 Поиск упражнения" oninput="const q=this.value.trim().toLowerCase();document.querySelectorAll('[data-n]').forEach(c=>c.style.display=c.dataset.n.includes(q)?'':'none')" style="margin-bottom:12px">`:'')+S.ex.map((e,k)=>{const s=st[k];if(!shown(e))return '';return `<div data-n="${esc(e.name.toLowerCase())}" class="card flex tap" onclick="location.hash='ex-${k}'">${medal(s.i,s.n,62)}<div class="grow"><h3>${presMark(e)}${esc(e.name)}</h3><div style="color:${s.color}">${s.name} · рекорд ${fmt(s.v)} ${esc(e.unit)}</div>${bar(s.pct,s.color)}<div class="dim">Ещё ${fmt(s.to-s.v)} ${esc(e.unit)} до «${s.nextName}»</div></div></div>`}).join('')
   +`<button style="margin-bottom:12px" onclick="location.hash='add'">+ Своё упражнение</button>`;
 }
 const lastKg=e=>[...e.history].reverse().find(x=>x.kg)?.kg||(/жим л[её]жа/i.test(e.name)?19:'');
@@ -258,7 +258,7 @@ function exView(k){
   <div class="card" style="text-align:center">${medal(s.i,s.n,120)}<div class="big" style="color:${s.color}">${s.name}</div><div>${e.both?'Расчётный максимум':'Рекорд'}: <b>${fmt(s.v)} ${u}</b></div>${bar(s.pct,s.color)}<div class="dim">Следующий: «${s.nextName}» — ${fmt(s.to)} ${u}</div></div>
   ${/жим л[её]жа/i.test(e.name)?'<div class="card">⚠️ Жми только со страховщиком. Начинай с пустого грифа и сначала поставь технику.</div>':''}
   ${aimOf(e)?`<div class="card"><h2>Цель</h2>${bar(aimInfo(e).pct,'#f5c542')}<div>${aimInfo(e).text}</div><button class="sec" onclick="removeAim(${k})">Убрать цель</button></div>`:''}
-  ${linkCard(e,k)}${tipsCard(e)}<div class="card"><h2>Новый результат</h2>${e.unit==='сек'||e.unit==='мин'?`<div class="watch" id="watch">0:00.0</div><button id="go" class="sec" onclick="stopwatch(${k})">▶ Секундомер</button>`:''}
+  ${prestigeCard(e,k)}${linkCard(e,k)}${tipsCard(e)}<div class="card"><h2>Новый результат</h2>${e.unit==='сек'||e.unit==='мин'?`<div class="watch" id="watch">0:00.0</div><button id="go" class="sec" onclick="stopwatch(${k})">▶ Секундомер</button>`:''}
   ${e.both?`<label>Вес штанги, кг<input id="kg" inputmode="decimal" value="${lastKg(e)&&fmt(lastKg(e))}"></label><label>Повторы</label>`:''}
   <div class="row"><button class="sec" onclick="bump(-1)">−1</button><input id="val" inputmode="decimal" placeholder="${e.both?'раз':u}" value=""><button class="sec" onclick="bump(1)">+1</button></div>
   <div class="row" style="margin-top:6px"><button class="sec" onclick="bump(5)">+5</button><button class="sec" onclick="bump(10)">+10</button><button class="sec" onclick="$('val').value=''">Сброс</button></div>
@@ -298,8 +298,9 @@ function claim(){
   if(d.done)return toast('Сегодняшний приз уже получен');
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
-const LOGTYPE={'4.0':'Большое обновление','3.8':'Большое обновление','3.71':'Маленькое обновление','3.7':'Среднее обновление','3.6':'Среднее обновление','3.5':'Среднее обновление','3.4':'Среднее обновление','3.3':'Среднее обновление','3.2':'Большое обновление','3.21':'Маленькое обновление','3.1':'Среднее обновление','3.03':'Багфикс','3.02':'Багфикс','3.01':'Багфикс','3.0':'Большое обновление'};
+const LOGTYPE={'4.1':'Большое обновление','4.0':'Большое обновление','3.8':'Большое обновление','3.71':'Маленькое обновление','3.7':'Среднее обновление','3.6':'Среднее обновление','3.5':'Среднее обновление','3.4':'Среднее обновление','3.3':'Среднее обновление','3.2':'Большое обновление','3.21':'Маленькое обновление','3.1':'Среднее обновление','3.03':'Багфикс','3.02':'Багфикс','3.01':'Багфикс','3.0':'Большое обновление'};
 const LOG=[
+  ['4.1','16.12.2026',['Главная разбита на разделы: Главное, Сегодня, Прогресс, Дополнительно','Плашки перетаскиваются между разделами (меню → Настроить главную)','Престиж после МАКС х5: сброс ранга, значок ✦, титул и награда','Древо навыков: 5 веток с наградой за каждый навык','Лиги: 6 лиг, очки за месяц, повышение и понижение'],'Большое обновление'],
   ['4.0','16.12.2026',['Новое меню: три полоски слева сверху открывают всё остальное, снизу остались главные вкладки','Настраиваемая главная: двигай и скрывай блоки','Мой путь рангов: цель, срок, недельный шаг и «по графику / отстаёшь»','Журнал дня: вся история с заметками и весом в одной ленте','Тренировка дня: проходишь упражнения плана по одному'],'Большое обновление'],
   ['3.9','16.12.2026',['Магазин: вкладка «Медали», 11 дизайнов рангов (щит, кристалл, корона, неон и др.)','Дизайн медали меняется везде: главная, рекорды, стена славы','В Changelog у версий теперь указан тип обновления'],'Среднее обновление'],
   ['3.8','16.12.2026',['Заметки к результатам','Отчёт недели','Цель по весу тела','Стена славы','Анимация нового ранга','Поиск упражнений','Больше фонов, карточек и бандлов','Случайная фраза при запуске']],
@@ -1366,7 +1367,7 @@ function medal(i,n,size,dsg){
 }
 
 // ---------- 4.0: меню, настраиваемая главная, путь рангов, журнал, режим тренировки ----------
-const MENU=[['schedule','flag','Расписание'],['workout','flag','Тренировка дня'],['journal','plan','Журнал дня'],['paths','trophy','Мой путь рангов'],['stats','chart','Аналитика'],['radar','chart','Радар силы'],['fame','trophy','Стена славы'],['report','chart','Отчёт недели'],['week','chart','Итоги 7 дней'],['month','film','Итоги месяца'],['map','map','Карта'],['plan','plan','План'],['book','book','Книга упражнений'],['calendar','calendar','Календарь'],['weight','scale','Вес'],['warm','flag','Разминка'],['timer','grid','Таймер'],['other','grid','Призы и задания'],['homecfg','grid','Настроить главную'],['log','book','Changelog']];
+const MENU=[['schedule','flag','Расписание'],['workout','flag','Тренировка дня'],['journal','plan','Журнал дня'],['paths','trophy','Мой путь рангов'],['stats','chart','Аналитика'],['radar','chart','Радар силы'],['fame','trophy','Стена славы'],['report','chart','Отчёт недели'],['week','chart','Итоги 7 дней'],['month','film','Итоги месяца'],['map','map','Карта'],['plan','plan','План'],['book','book','Книга упражнений'],['calendar','calendar','Календарь'],['weight','scale','Вес'],['warm','flag','Разминка'],['timer','grid','Таймер'],['other','grid','Призы и задания'],['league','trophy','Лиги'],['tree','map','Древо навыков'],['homecfg','grid','Настроить главную'],['log','book','Changelog']];
 // выдвижное меню
 (()=>{
   const st=document.createElement('style');
@@ -1384,18 +1385,6 @@ function closeDrawer(){$('drawer').classList.remove('on');setTimeout(()=>{$('dra
 function burgerTick(){$('burger').style.display=S.profile?'flex':'none'}
 // настраиваемая главная
 const HSEC=[['quote','Фраза дня',quoteCard],['month','Итоги месяца',monthCard],['hero','Профиль',heroCard],['level','Уровень игрока',levelCard],['gift','Редкий подарок',giftCard],['hint','Подсказки',hintCard],['rank','Ранг недели',rankCard],['sched','Расписание на сегодня',scheduleCard],['work','Кнопка тренировки',workCard],['streak','Серия по плану',streakCard],['quest','Квесты недели',questCard],['paths','Мой путь рангов',pathCard],['map','Карта',mapCard]];
-function homeCfg(){
-  const c=S.home=S.home&&typeof S.home==='object'?S.home:{},ids=HSEC.map(x=>x[0]);
-  c.order=Array.isArray(c.order)?c.order.filter(x=>ids.includes(x)):[];ids.forEach(x=>{if(!c.order.includes(x))c.order.push(x)});
-  c.hide=Array.isArray(c.hide)?c.hide.filter(x=>ids.includes(x)):[];return c;
-}
-function homeSecs(){const c=homeCfg();return c.order.filter(x=>!c.hide.includes(x)).map(x=>{try{return HSEC.find(h=>h[0]===x)[2]()}catch(e){return ''}}).join('')}
-function moveSec(id,dir){const o=homeCfg().order,i=o.indexOf(id),j=i+dir;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];save();render()}
-function toggleSec(id){const h=homeCfg().hide,i=h.indexOf(id);if(i<0)h.push(id);else h.splice(i,1);save();render()}
-function homecfgView(){
-  const c=homeCfg();
-  return back('Настроить главную')+`<div class="dim" style="margin-bottom:8px">Двигай блоки и скрывай ненужные. Упражнения всегда внизу.</div>`+c.order.map(id=>{const h=HSEC.find(x=>x[0]===id),off=c.hide.includes(id);return `<div class="card flex" style="${off?'opacity:.5':''}"><div class="grow">${h[1]}</div><button class="sec" style="width:44px" onclick="moveSec('${id}',-1)">↑</button><button class="sec" style="width:44px" onclick="moveSec('${id}',1)">↓</button><button class="sec" style="width:74px" onclick="toggleSec('${id}')">${off?'Показать':'Скрыть'}</button></div>`}).join('')+`<button class="sec" onclick="S.home={};save();render()">Сбросить порядок</button>`;
-}
 // путь рангов
 const pathList=()=>Array.isArray(S.paths)?S.paths:(S.paths=[]);
 function pathInfo(p){
@@ -1466,6 +1455,128 @@ function workoutView(){
   <button onclick="workoutSave(${k})">Записать и дальше</button><button class="sec" onclick="wkI++;render()">Пропустить</button></div>${restCard()}`;
 }
 function workoutSave(k){const n0=S.ex[k].history.length;addResult(k);if(S.ex[k].history.length>n0){wkI++;render()}}
+
+// ---------- 4.1: разделы главной с перетаскиванием, престиж, древо навыков, лиги ----------
+const HSECS=[['top','Главное'],['today','Сегодня'],['progress','Прогресс'],['more','Дополнительно']];
+const HDEF={top:['hero','month','hint'],today:['sched','work','streak','gift','quest'],progress:['level','league','rank','paths','map'],more:['quote']};
+HSEC.push(['league','Лига',leagueCard]);
+function homeCfg(){
+  const c=S.home=S.home&&typeof S.home==='object'?S.home:{},ids=HSEC.map(x=>x[0]),used=new Set();
+  c.sec=c.sec&&typeof c.sec==='object'?c.sec:{};
+  HSECS.forEach(([sid])=>{c.sec[sid]=(Array.isArray(c.sec[sid])?c.sec[sid]:(c.fresh?[]:HDEF[sid].slice())).filter(x=>ids.includes(x)&&!used.has(x)&&used.add(x))});
+  c.fresh=true;
+  ids.forEach(x=>{if(!used.has(x)){const sid=HSECS.find(([s])=>HDEF[s].includes(x))?.[0]||'more';c.sec[sid].push(x)}});
+  c.hide=Array.isArray(c.hide)?c.hide.filter(x=>ids.includes(x)):[];return c;
+}
+function homeSecs(){
+  const c=homeCfg();
+  return HSECS.map(([sid,sn])=>{
+    const h=c.sec[sid].filter(x=>!c.hide.includes(x)).map(x=>{try{return HSEC.find(b=>b[0]===x)[2]()}catch(e){return ''}}).join('');
+    return h?(sid==='top'?'':`<div class="dim" style="margin:14px 2px 6px;letter-spacing:2px;text-transform:uppercase">${sn}</div>`)+h:'';
+  }).join('');
+}
+function toggleSec(id){const h=homeCfg().hide,i=h.indexOf(id);if(i<0)h.push(id);else h.splice(i,1);save();render()}
+function homecfgView(){
+  const c=homeCfg();
+  return back('Настроить главную')+`<div class="dim" style="margin-bottom:8px">Тяни за значок ⠿ и бросай на другую плашку или в другой раздел.</div>`+HSECS.map(([sid,sn])=>`<div class="card" data-s="${sid}"><b>${sn}</b>${c.sec[sid].map(id=>{const h=HSEC.find(x=>x[0]===id),off=c.hide.includes(id);return `<div class="step" data-b="${id}" style="${off?'opacity:.5':''}"><span class="grow">${h[1]}</span><button class="sec" style="width:80px;padding:6px" onclick="toggleSec('${id}')">${off?'Показать':'Скрыть'}</button><span style="touch-action:none;padding:2px 10px;font-size:24px;cursor:grab" onpointerdown="dragStart(event,'${id}')">⠿</span></div>`}).join('')||'<div class="dim" style="padding:10px">Пусто. Перетащи сюда блок</div>'}</div>`).join('')+`<button class="sec" onclick="S.home={};save();render()">Сбросить к стандартному</button>`;
+}
+let dg=null;
+function dragStart(ev,id){
+  ev.preventDefault();
+  const row=ev.target.closest('[data-b]'),r=row.getBoundingClientRect(),gh=row.cloneNode(true);
+  gh.style.cssText=`position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;opacity:.9;pointer-events:none;z-index:40;box-shadow:0 8px 24px #000;background:#2a3050;margin:0`;
+  document.body.appendChild(gh);row.style.opacity='.3';
+  dg={id,gh,dy:ev.clientY-r.top,mark:null,tb:null,ts:null,pos:'after'};
+  window.addEventListener('pointermove',dragMove);window.addEventListener('pointerup',dragEnd);window.addEventListener('pointercancel',dragEnd);
+}
+function dragMove(ev){
+  if(!dg)return;
+  dg.gh.style.top=(ev.clientY-dg.dy)+'px';
+  if(ev.clientY<90)scrollBy(0,-14);else if(ev.clientY>innerHeight-90)scrollBy(0,14);
+  if(dg.mark){dg.mark.style.boxShadow='';dg.mark=null}
+  dg.tb=null;dg.ts=null;
+  const el=document.elementFromPoint(ev.clientX,ev.clientY),row=el&&el.closest('[data-b]'),sec=el&&el.closest('[data-s]');
+  if(row&&row.dataset.b!==dg.id){const r=row.getBoundingClientRect();dg.tb=row.dataset.b;dg.pos=ev.clientY<r.top+r.height/2?'before':'after';row.style.boxShadow=dg.pos==='before'?'0 -3px 0 #4b6bfb':'0 3px 0 #4b6bfb';dg.mark=row}
+  else if(sec){dg.ts=sec.dataset.s;sec.style.boxShadow='0 0 0 2px #4b6bfb';dg.mark=sec}
+}
+function dragEnd(){
+  window.removeEventListener('pointermove',dragMove);window.removeEventListener('pointerup',dragEnd);window.removeEventListener('pointercancel',dragEnd);
+  if(!dg)return;const d=dg;dg=null;d.gh.remove();
+  if(d.tb||d.ts){
+    const c=homeCfg();
+    HSECS.forEach(([sid])=>{c.sec[sid]=c.sec[sid].filter(x=>x!==d.id)});
+    if(d.tb){const sid=HSECS.find(([s])=>c.sec[s].includes(d.tb))[0],i=c.sec[sid].indexOf(d.tb);c.sec[sid].splice(d.pos==='before'?i:i+1,0,d.id)}
+    else c.sec[d.ts].push(d.id);
+    save();
+  }
+  render();
+}
+// престиж
+const presMark=e=>e.pres>0?'✦'.repeat(Math.min(5,e.pres))+' ':'';
+function prestigeCard(e,k){
+  const s=status(e);
+  if(e.pres>0&&s.n<5)return `<div class="card">✦ Престиж ${e.pres}. Дойди до МАКС х5 снова, чтобы взять следующий.</div>`;
+  if(s.n<5)return '';
+  return `<div class="card" style="border:2px solid #f5c542"><h2>✦ Престиж доступен</h2><div class="dim">Ранг упражнения сбросится, результаты останутся в истории. Получишь значок ✦, титул и ${200*((e.pres||0)+1)} $. Деньги и титулы за прошлые ранги сохраняются.</div><button onclick="doPrestige(${k})">Взять престиж</button></div>`;
+}
+function doPrestige(k){
+  const e=S.ex[k],s=status(e);
+  if(s.n<5)return toast('Нужен МАКС х5');
+  if(!sure('pr'+k,'Нажми ещё раз: ранг сбросится, результаты останутся в истории'))return;
+  e.bank=(e.bank||0)+130+20*Math.min(s.n,5);
+  e.history.forEach(h=>{h.arch=true});
+  e.pres=(e.pres||0)+1;game().daily+=200*e.pres;
+  save();sync();render();rankFx(status(e));toast('✦ Престиж '+e.pres+'! +'+200*e.pres+' $');
+}
+// древо навыков
+const TREE=[
+ ['Тяга',[['Вис на турнике','вис|турник',1],['Подтягивания: Бронза','подтяг',1],['Подтягивания: Золото','подтяг',3],['Подтягивания: Платина','подтяг',5]]],
+ ['Жим',[['Отжимания: Бронза','отжим',1],['Отжимания: Золото','отжим',3],['Жим лёжа: Бронза','жим л',1],['Жим лёжа: Золото','жим л',3]]],
+ ['Ноги',[['Приседания: Бронза','присед',1],['Приседания: Золото','присед',3],['Приседания: Платина','присед',5]]],
+ ['Кор',[['Планка: Бронза','планк',1],['Планка: Золото','планк',3],['Пресс: Бронза','пресс|скруч|подъ[её]м ног',1],['Пресс: Золото','пресс|скруч|подъ[её]м ног',3]]],
+ ['Руки',[['Бицепс: Бронза','бицепс|сгибан',1],['Бицепс: Золото','бицепс|сгибан',3],['Брусья или трицепс: Бронза','брус|трицепс',1]]]
+];
+const treeDone=n=>S.ex.some(e=>new RegExp(n[1],'i').test(e.name)&&status(e).i>=n[2]);
+function treeTick(){
+  const g=game();S.tree=Array.isArray(S.tree)?S.tree:[];let ch=false;
+  TREE.forEach(([b,ns])=>{for(let i=0;i<ns.length;i++){const key=b+i;if(treeDone(ns[i])){if(!S.tree.includes(key)){S.tree.push(key);g.daily+=25;ch=true;news.push('🌳 Навык открыт: '+ns[i][0]+' +25 $')}}else break}});
+  if(ch){S.t=Date.now();keep();push()}
+}
+function treeView(){
+  return back('Древо навыков')+`<div class="dim" style="margin-bottom:8px">Каждый следующий навык открывается после предыдущего. За навык +25 $. Упражнения подбираются по названию.</div>`+TREE.map(([b,ns])=>{
+    let open=true;
+    return `<div class="card"><h2>${b}</h2>${ns.map(n=>{const d=treeDone(n),has=S.ex.some(e=>new RegExp(n[1],'i').test(e.name)),st=d?'✅':open?'🔓':'🔒',line=`<div class="step ${d||open?'':'no'}" style="border-color:${d?'#4ade80':open?'#4b6bfb':'#333a52'}"><span>${st} ${n[0]}${open&&!d&&!has?'<br><span class="dim">нет такого упражнения, добавь его</span>':''}</span></div>`;if(!d)open=false;return line}).join('')}</div>`;
+  }).join('');
+}
+// лиги
+const LEAGUES=['Бронзовая','Серебряная','Золотая','Платиновая','Алмазная','Легендарная'],LCOL=['#d8925a','#cfd6df','#f5c542','#a8f0dc','#5fd8ff','#ff4f73'],LSTAY=[0,40,70,100,140,180],LUP=[60,100,150,200,260,1e9];
+function monthPts(key){
+  let pts=0;const days=new Set();
+  S.ex.forEach(e=>e.history.forEach(h=>{if(h.old)return;const d=toDate(h.d);if(iso(d).slice(0,7)===key){pts+=10;days.add(h.d)}}));
+  return pts+days.size*15;
+}
+function leagueTick(){
+  const key=iso(day0(0)).slice(0,7),L=S.lg=S.lg&&typeof S.lg==='object'?S.lg:{idx:0,key};
+  L.idx=Math.max(0,Math.min(5,Number(L.idx)||0));
+  if(L.key===key)return;
+  const pts=monthPts(L.key),g=game();
+  if(pts>=LUP[L.idx]){L.idx++;g.daily+=100;news.push('🏆 Повышение! Теперь лига: '+LEAGUES[L.idx]+' +100 $')}
+  else if(pts<LSTAY[L.idx]&&L.idx>0){L.idx--;news.push('Понижение лиги: '+LEAGUES[L.idx])}
+  else news.push('Лига удержана: '+LEAGUES[L.idx]);
+  L.key=key;S.t=Date.now();keep();push();
+}
+function leagueCard(){
+  const L=S.lg;if(!L)return '';
+  const pts=monthPts(iso(day0(0)).slice(0,7)),i=L.idx;
+  return `<div class="card tap" onclick="location.hash='league'"><div class="flex"><div style="font-size:30px;color:${LCOL[i]}">🏆</div><div class="grow"><h3 style="color:${LCOL[i]}">${LEAGUES[i]} лига</h3><div class="dim">Очки месяца: ${pts}${i<5?' · до повышения '+Math.max(0,LUP[i]-pts):''}</div>${bar(i<5?Math.min(100,pts/LUP[i]*100):100,LCOL[i])}</div></div></div>`;
+}
+function leagueView(){
+  const L=S.lg||{idx:0},i=L.idx,pts=monthPts(iso(day0(0)).slice(0,7)),end=day0(1);while(end.getDate()!==1)end.setDate(end.getDate()+1);
+  const left=Math.round((end-day0(0))/864e5);
+  return back('Лиги')+`<div class="card" style="text-align:center"><div style="font-size:60px;color:${LCOL[i]}">🏆</div><h2 style="color:${LCOL[i]}">${LEAGUES[i]} лига</h2><div>Очки месяца: <b>${pts}</b></div><div class="dim">До конца месяца: ${left} дн.</div></div>
+  <div class="card"><h2>Правила</h2><div class="dim">Очки: 10 за результат и 15 за день с тренировкой. В конце месяца:</div><div class="step"><span>🔼 Повышение (+100 $)</span><b>${i<5?LUP[i]+' очков':'—'}</b></div><div class="step"><span>🟰 Удержание</span><b>${LSTAY[i]} очков</b></div><div class="step"><span>🔽 Меньше — понижение</span><b>${i?'':'нет'}</b></div></div>
+  <div class="card"><h2>Все лиги</h2>${LEAGUES.map((n,j)=>`<div class="step" style="border-color:${LCOL[j]};${j===i?'outline:2px solid #fff':''}"><span>${j<i?'✅':j===i?'📍':'🔒'} ${n}</span><b class="dim">удержать ${LSTAY[j]}</b></div>`).join('')}</div>`;
+}
 
 // инвентарь украшений
 function invView(){
@@ -1557,13 +1668,13 @@ function sync(){
   let sum=0;
   S.ex.forEach((e,k)=>{
     const l=live(e),ls=status(l);
-    sum+=10*new Set(l.history.map(h=>h.d)).size;
+    sum+=10*new Set(l.history.map(h=>h.d)).size+(e.bank||0);
     sum+=[0,10,20,35,55,80,130][ls.i]+20*Math.min(ls.n,5);
   });
   const gain=Math.max(0,sum-g.earned),changed=sum!==g.earned;g.earned=sum;
   if(!g.fix){g.spent=Math.min(g.spent,g.earned+g.daily);g.fix=true}
   const got=[];
-  S.ex.forEach((e,k)=>{if(st[k].i===6){got.push(titleName(e));if(st[k].n)got.push('Выше предела: '+e.name)}});
+  S.ex.forEach((e,k)=>{if(st[k].i===6||e.pres>0){got.push(titleName(e));if(st[k].n||e.pres>0)got.push('Выше предела: '+e.name)}for(let j=1;j<=(e.pres||0);j++)got.push('Престиж '+j+': '+e.name)});
   const maxed=st.filter(s=>s.i===6).length;
   if(maxed>=3)got.push('Тройная корона');
   if(st.length>=3&&maxed===st.length)got.push('Легенда');
@@ -1694,7 +1805,7 @@ function render(){
 }
 function draw(){
   if(location.hash.startsWith('#book'))S.bookSeen=today();
-  migrate();if(S.profile){ids();safe(passTick);safe(weekTick);safe(eventTick);safe(pstrTick);safe(giftTick);safe(pathTick);safe(burgerTick);safe(collectionTick);safe(questTick);safe(monthPopTick);safe(boxConvert);safe(mapTick);if(!weights().length){S.weights=[{d:today(),w:S.profile.w}];keep()}sync()}decorate();clearInterval(timer);timer=null;
+  migrate();if(S.profile){ids();safe(passTick);safe(weekTick);safe(eventTick);safe(pstrTick);safe(giftTick);safe(pathTick);safe(treeTick);safe(leagueTick);safe(burgerTick);safe(collectionTick);safe(questTick);safe(monthPopTick);safe(boxConvert);safe(mapTick);if(!weights().length){S.weights=[{d:today(),w:S.profile.w}];keep()}sync()}decorate();clearInterval(timer);timer=null;
   const [page,k]=location.hash.slice(1).split('-');
   let html;
   if(!S.profile)html=profileView();
@@ -1709,6 +1820,8 @@ function draw(){
   else if(page==='workout')html=workoutView();
   else if(page==='paths')html=pathsView();
   else if(page==='homecfg')html=homecfgView();
+  else if(page==='league')html=leagueView();
+  else if(page==='tree')html=treeView();
   else if(page==='report')html=reportView();
   else if(page==='fame')html=fameView();
   else if(page==='timer')html=timerView();
