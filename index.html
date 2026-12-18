@@ -117,7 +117,7 @@ function fixApp(){
 window.onerror=function(m,src,line){lastError=m+' (строка '+line+')';if(!document.getElementById('app')||!document.getElementById('app').innerHTML)setTimeout(function(){rescue()},0)};
 setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.trim())rescue()},3500);
 </script>
-<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">4.4</small><div class="load"><i></i></div></div>
+<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">4.5</small><div class="load"><i></i></div></div>
 <div id="rest" onclick="stopRest()"></div><div id="fx"></div><div id="app"></div><nav id="nav"></nav><div id="toast"></div>
 <script>
 stage='код загружен';
@@ -298,8 +298,9 @@ function claim(){
   if(d.done)return toast('Сегодняшний приз уже получен');
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
-const LOGTYPE={'4.4':'Среднее обновление','4.3':'Среднее обновление','4.21':'Маленькое обновление','4.2':'Большое обновление','4.1':'Большое обновление','4.0':'Большое обновление','3.8':'Большое обновление','3.71':'Маленькое обновление','3.7':'Среднее обновление','3.6':'Среднее обновление','3.5':'Среднее обновление','3.4':'Среднее обновление','3.3':'Среднее обновление','3.2':'Большое обновление','3.21':'Маленькое обновление','3.1':'Среднее обновление','3.03':'Багфикс','3.02':'Багфикс','3.01':'Багфикс','3.0':'Большое обновление'};
+const LOGTYPE={'4.5':'Маленькое обновление','4.4':'Среднее обновление','4.3':'Среднее обновление','4.21':'Маленькое обновление','4.2':'Большое обновление','4.1':'Большое обновление','4.0':'Большое обновление','3.8':'Большое обновление','3.71':'Маленькое обновление','3.7':'Среднее обновление','3.6':'Среднее обновление','3.5':'Среднее обновление','3.4':'Среднее обновление','3.3':'Среднее обновление','3.2':'Большое обновление','3.21':'Маленькое обновление','3.1':'Среднее обновление','3.03':'Багфикс','3.02':'Багфикс','3.01':'Багфикс','3.0':'Большое обновление'};
 const LOG=[
+  ['4.5','18.12.2026',['Отчёт дня текстом: поделиться, скопировать или скачать .txt','Можно выбрать любую дату']],
   ['4.4','17.12.2026',['Упражнения из книги можно открыть за деньги (60, 150, 300 или 600 $ по редкости)','«Как делать»: пошаговые инструкции, советы по безопасности и ссылка на видео','Инструкция показывается и на странице упражнения'],'Среднее обновление'],
   ['4.3','17.12.2026',['Книга упражнений: +168 упражнений (отжимания от стены, жим ногами и многое другое)','Новые разделы книги: «Тренажёры» и «Кардио и гибкость»'],'Среднее обновление'],
   ['4.21','16.12.2026',['Блок «Обо мне» убран из профиля, он доступен в меню']],
@@ -1538,7 +1539,7 @@ function medal(i,n,size,dsg){
 }
 
 // ---------- 4.0: меню, настраиваемая главная, путь рангов, журнал, режим тренировки ----------
-const MENU=[['schedule','flag','Расписание'],['workout','flag','Тренировка дня'],['journal','plan','Журнал дня'],['paths','trophy','Мой путь рангов'],['stats','chart','Аналитика'],['radar','chart','Радар силы'],['fame','trophy','Стена славы'],['report','chart','Отчёт недели'],['week','chart','Итоги 7 дней'],['month','film','Итоги месяца'],['map','map','Карта'],['plan','plan','План'],['book','book','Книга упражнений'],['calendar','calendar','Календарь'],['weight','scale','Вес'],['warm','flag','Разминка'],['timer','grid','Таймер'],['other','grid','Призы и задания'],['about','user','Обо мне (имя, дата рождения)'],['league','trophy','Лиги'],['showcase','trophy','Витрина'],['tree','map','Древо навыков'],['homecfg','grid','Настроить главную'],['log','book','Changelog']];
+const MENU=[['schedule','flag','Расписание'],['workout','flag','Тренировка дня'],['journal','plan','Журнал дня'],['dayreport','plan','Отчёт дня текстом'],['paths','trophy','Мой путь рангов'],['stats','chart','Аналитика'],['radar','chart','Радар силы'],['fame','trophy','Стена славы'],['report','chart','Отчёт недели'],['week','chart','Итоги 7 дней'],['month','film','Итоги месяца'],['map','map','Карта'],['plan','plan','План'],['book','book','Книга упражнений'],['calendar','calendar','Календарь'],['weight','scale','Вес'],['warm','flag','Разминка'],['timer','grid','Таймер'],['other','grid','Призы и задания'],['about','user','Обо мне (имя, дата рождения)'],['league','trophy','Лиги'],['showcase','trophy','Витрина'],['tree','map','Древо навыков'],['homecfg','grid','Настроить главную'],['log','book','Changelog']];
 // выдвижное меню
 (()=>{
   const st=document.createElement('style');
@@ -1597,7 +1598,7 @@ function journalView(){
   S.ex.forEach(e=>e.history.forEach(h=>{(by[h.d]=by[h.d]||[]).push({e,h})}));
   weights().forEach(w=>{(by[w.d]=by[w.d]||[]).push({w:Number(w.w)})});
   const days=Object.keys(by).sort((a,b)=>toDate(b)-toDate(a));
-  return back('Журнал дня')+(days.slice(0,jN).map(d=>{
+  return back('Журнал дня')+`<button class="sec" style="margin-bottom:10px" onclick="location.hash='dayreport'">📤 Отчёт дня текстом</button>`+(days.slice(0,jN).map(d=>{
     const dt=toDate(d),pl=sched()[(dt.getDay()+6)%7];
     return `<div class="card"><h3>${esc(d)} · ${WDN[(dt.getDay()+6)%7]}${pl.name?` <span class="dim">· ${esc(pl.name)}</span>`:''}</h3>${by[d].map(x=>x.w?`<div>⚖️ Вес: <b>${fmt(Number(x.w))} кг</b></div>`:`<div style="margin-top:5px">${x.h.old?'🕰️ ':''}${esc(x.e.name)}: <b>${set(x.e,x.h)}</b>${x.h.note?`<div class="dim">📝 ${esc(x.h.note)}</div>`:''}</div>`).join('')}</div>`}).join('')||'<div class="card dim">Пока пусто. Запиши первый результат.</div>')+(days.length>jN?`<button class="sec" onclick="jN+=14;render()">Показать ещё</button>`:'');
 }
@@ -1898,6 +1899,57 @@ function buyBook(id){
 }
 function howCard(e){const b=bookOf(e);return b?`<div class="card"><h2>📖 Как делать</h2>${howBlock(b).replace('<details style="margin-top:8px">','<details open>')}</div>`:''}
 
+// ---------- 4.5: отчёт дня текстом ----------
+let drDate=null;
+function reportText(ds){
+  const dt=toDate(ds),pl=sched()[(dt.getDay()+6)%7],L=[];
+  L.push(`📊 Отчёт за ${ds} (${['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'][dt.getDay()]})`);
+  if(pl.name)L.push('День: '+pl.name);
+  let ex=0,sets=0,recs=[];
+  S.ex.forEach(e=>{
+    const day=e.history.filter(h=>h.d===ds);if(!day.length)return;
+    ex++;
+    const before=e.history.filter(h=>toDate(h.d)<dt&&!h.arch).reduce((m,h)=>Math.max(m,h.v),0);
+    day.forEach(h=>{
+      sets+=Number(h.s)||1;
+      const line=String(set(e,h)).replace(/<[^>]*>/g,'');
+      L.push(`• ${e.name}: ${line}${h.s>1?` (подходов: ${h.s})`:''}${h.old?' [записано задним числом]':''}${h.note?' — '+h.note:''}`);
+    });
+    const best=Math.max(...day.map(h=>h.v));
+    if(before&&best>before)recs.push(`${e.name} (${fmt(before)} → ${fmt(best)} ${e.unit})`);
+  });
+  if(!ex)L.push('Тренировок в этот день не записано.');
+  const w=weights().filter(x=>x.d===ds).pop();if(w)L.push(`⚖️ Вес: ${fmt(Number(w.w))} кг`);
+  if(ex)L.push(`Итого: упражнений ${ex}, подходов ${sets}`);
+  if(recs.length)L.push('🏅 Новые рекорды: '+recs.join('; '));
+  const p=pstr();if(p.n)L.push(`🔥 Серия по плану: ${p.n} дн.`);
+  if(S.lg)L.push(`🏆 Лига: ${LEAGUES[S.lg.idx]}`);
+  const n=about().name;if(n)L.push('— '+n);
+  return L.join('\n');
+}
+function dayReportView(){
+  const ds=drDate||today(),iv=iso(toDate(ds)),txt=reportText(ds);
+  return back('Отчёт дня')+`<div class="card"><label>Дата<input type="date" value="${iv}" max="${iso(day0(0))}" onchange="drDate=this.value?new Date(this.value+'T00:00').toLocaleDateString('ru-RU'):null;render()"></label>
+  <textarea id="drt" rows="12" style="width:100%" readonly>${esc(txt)}</textarea>
+  <button onclick="drShare()">Поделиться</button><div class="row" style="margin-top:6px"><button class="sec" onclick="drCopy()">Копировать</button><button class="sec" onclick="drFile()">Скачать .txt</button></div></div>`;
+}
+const drGet=()=>$('drt').value;
+function drShare(){
+  const t=drGet();
+  if(navigator.share)navigator.share({text:t}).catch(()=>{});
+  else drCopy();
+}
+function drCopy(){
+  const t=drGet(),done=()=>toast('Скопировано');
+  const old=()=>{const a=$('drt');a.removeAttribute('readonly');a.select();try{document.execCommand('copy');done()}catch(e){toast('Не вышло, выдели текст вручную')}a.setAttribute('readonly','')};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,old);else old();
+}
+function drFile(){
+  const a=document.createElement('a'),ds=drDate||today();
+  a.href=URL.createObjectURL(new Blob([drGet()],{type:'text/plain;charset=utf-8'}));a.download='Отчёт '+iso(toDate(ds))+'.txt';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+
 // инвентарь украшений
 function invView(){
   const g=game();
@@ -2140,6 +2192,7 @@ function draw(){
   else if(page==='stats')html=statsView();
   else if(page==='warm')html=warmView();
   else if(page==='journal')html=journalView();
+  else if(page==='dayreport')html=dayReportView();
   else if(page==='workout')html=workoutView();
   else if(page==='paths')html=pathsView();
   else if(page==='homecfg')html=homecfgView();
