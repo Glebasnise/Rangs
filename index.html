@@ -117,7 +117,7 @@ function fixApp(){
 window.onerror=function(m,src,line){lastError=m+' (строка '+line+')';if(!document.getElementById('app')||!document.getElementById('app').innerHTML)setTimeout(function(){rescue()},0)};
 setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.trim())rescue()},3500);
 </script>
-<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">4.5</small><div class="load"><i></i></div></div>
+<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">5.0</small><div class="load"><i></i></div></div>
 <div id="rest" onclick="stopRest()"></div><div id="fx"></div><div id="app"></div><nav id="nav"></nav><div id="toast"></div>
 <script>
 stage='код загружен';
@@ -245,7 +245,7 @@ function homeView(){
   return `<h1>Привет${about().name?', '+esc(about().name):''}! 👋</h1>${backupDue()?'<div class="card">💾 Пора сохранить копию рекордов<button onclick="saveFile()">Сохранить в файл</button></div>':''}${noSave?'<div class="card">⚠️ Этот просмотрщик не сохраняет данные. Открой файл в другом браузере.</div>':''}
   ${homeSecs()}
   <div class="grid"><div><b>🔥 ${streak()}</b><span class="dim">дней подряд</span></div><div><b>${S.ex.reduce((a,e)=>a+e.history.length,0)}</b><span class="dim">результатов</span></div><div><b>${st.filter(s=>s.i===6).length}/${st.length}</b><span class="dim">на МАКС</span></div></div>`
-  +filterBar()+(S.ex.length>5?`<input placeholder="🔍 Поиск упражнения" oninput="const q=this.value.trim().toLowerCase();document.querySelectorAll('[data-n]').forEach(c=>c.style.display=c.dataset.n.includes(q)?'':'none')" style="margin-bottom:12px">`:'')+S.ex.map((e,k)=>{const s=st[k];if(!shown(e))return '';return `<div data-n="${esc(e.name.toLowerCase())}" class="card flex tap" onclick="location.hash='ex-${k}'">${medal(s.i,s.n,62)}<div class="grow"><h3>${presMark(e)}${esc(e.name)}</h3><div style="color:${s.color}">${s.name} · рекорд ${fmt(s.v)} ${esc(e.unit)}</div>${bar(s.pct,s.color)}<div class="dim">Ещё ${fmt(s.to-s.v)} ${esc(e.unit)} до «${s.nextName}»</div></div></div>`}).join('')
+  +filterBar()+(S.ex.length>5?`<input placeholder="🔍 Поиск упражнения" oninput="const q=this.value.trim().toLowerCase();document.querySelectorAll('[data-n]').forEach(c=>c.style.display=c.dataset.n.includes(q)?'':'none')" style="margin-bottom:12px">`:'')+'<div class="xg">'+S.ex.map((e,k)=>{const s=st[k];if(!shown(e))return '';return `<div data-n="${esc(e.name.toLowerCase())}" class="xt tap" onclick="location.hash='ex-${k}'" style="border-color:${s.color}55">${medal(s.i,s.n,48)}<b class="xn">${presMark(e)}${esc(e.name)}</b><span style="color:${s.color};font-size:11px">${s.name}</span><span class="xr">${fmt(s.v)} ${esc(e.unit)}</span>${bar(s.pct,s.color)}</div>`}).join('')+'</div>'
   +`<button style="margin-bottom:12px" onclick="location.hash='add'">+ Своё упражнение</button>`;
 }
 const lastKg=e=>[...e.history].reverse().find(x=>x.kg)?.kg||(/жим л[её]жа/i.test(e.name)?19:'');
@@ -298,8 +298,9 @@ function claim(){
   if(d.done)return toast('Сегодняшний приз уже получен');
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
-const LOGTYPE={'4.5':'Маленькое обновление','4.4':'Среднее обновление','4.3':'Среднее обновление','4.21':'Маленькое обновление','4.2':'Большое обновление','4.1':'Большое обновление','4.0':'Большое обновление','3.8':'Большое обновление','3.71':'Маленькое обновление','3.7':'Среднее обновление','3.6':'Среднее обновление','3.5':'Среднее обновление','3.4':'Среднее обновление','3.3':'Среднее обновление','3.2':'Большое обновление','3.21':'Маленькое обновление','3.1':'Среднее обновление','3.03':'Багфикс','3.02':'Багфикс','3.01':'Багфикс','3.0':'Большое обновление'};
+const LOGTYPE={'5.0':'Большое обновление','4.5':'Маленькое обновление','4.4':'Среднее обновление','4.3':'Среднее обновление','4.21':'Маленькое обновление','4.2':'Большое обновление','4.1':'Большое обновление','4.0':'Большое обновление','3.8':'Большое обновление','3.71':'Маленькое обновление','3.7':'Среднее обновление','3.6':'Среднее обновление','3.5':'Среднее обновление','3.4':'Среднее обновление','3.3':'Среднее обновление','3.2':'Большое обновление','3.21':'Маленькое обновление','3.1':'Среднее обновление','3.03':'Багфикс','3.02':'Багфикс','3.01':'Багфикс','3.0':'Большое обновление'};
 const LOG=[
+  ['5.0','19.12.2026',['Редизайн: упражнения на главной по 3 в ряд, с медалью, рангом и рекордом','Полоска показателей сверху (серия, уровень, деньги, лига)','Меню сокращено до 11 пунктов и разбито на группы','Вкладки внутри разделов: Тренировка, Аналитика, Награды','Главная стала компактнее'],'Большое обновление'],
   ['4.5','18.12.2026',['Отчёт дня текстом: поделиться, скопировать или скачать .txt','Можно выбрать любую дату']],
   ['4.4','17.12.2026',['Упражнения из книги можно открыть за деньги (60, 150, 300 или 600 $ по редкости)','«Как делать»: пошаговые инструкции, советы по безопасности и ссылка на видео','Инструкция показывается и на странице упражнения'],'Среднее обновление'],
   ['4.3','17.12.2026',['Книга упражнений: +168 упражнений (отжимания от стены, жим ногами и многое другое)','Новые разделы книги: «Тренажёры» и «Кардио и гибкость»'],'Среднее обновление'],
@@ -1633,6 +1634,7 @@ const HSECS=[['top','Главное'],['today','Сегодня'],['progress','П
 const HDEF={top:['hero','month','hint'],today:['sched','work','streak','gift','quest'],progress:['level','league','rank','paths','map'],more:['quote']};
 HSEC.push(['league','Лига',leagueCard]);
 function homeCfg(){
+  if(!(S.home&&S.home.v2))S.home={v2:1,hide:['level','league','streak']};
   const c=S.home=S.home&&typeof S.home==='object'?S.home:{},ids=HSEC.map(x=>x[0]),used=new Set();
   c.sec=c.sec&&typeof c.sec==='object'?c.sec:{};
   HSECS.forEach(([sid])=>{c.sec[sid]=(Array.isArray(c.sec[sid])?c.sec[sid]:(c.fresh?[]:HDEF[sid].slice())).filter(x=>ids.includes(x)&&!used.has(x)&&used.add(x))});
@@ -1950,6 +1952,22 @@ function drFile(){
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
 }
 
+// ---------- 5.0: редизайн ----------
+(()=>{const st=document.createElement('style');st.textContent='.card{padding:13px 14px;margin-bottom:10px}.xg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.xt{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;padding:10px 4px 8px;border-radius:16px;background:linear-gradient(160deg,#1d2130,#161924);border:1px solid #ffffff1a;min-width:0}.xt .xn{font-size:12px;line-height:1.15;min-height:28px;display:flex;align-items:center;justify-content:center;word-break:break-word}.xt .xr{font-size:13px;font-weight:700}.xt .bar{width:86%}.strip{display:flex;gap:8px;margin-bottom:12px}.strip>div{flex:1;text-align:center;background:#ffffff0f;border-radius:14px;padding:8px 2px;font-size:13px}.strip b{display:block;font-size:17px}.hub{display:flex;gap:6px;overflow-x:auto;margin:0 -4px 12px;padding:2px 4px}.hub a{flex:none;padding:8px 13px;border-radius:18px;background:#2a3044;color:#eef0f7;text-decoration:none;font-size:14px}.hub a.on{background:#4b6bfb}#drawer h3{margin:16px 0 4px;font-size:12px;letter-spacing:2px;color:#8d96bd;text-transform:uppercase}';document.head.appendChild(st)})();
+const stripCard=()=>`<div class="strip"><div onclick="location.hash='stats'">🔥<b>${streak()}</b></div><div onclick="location.hash='stats'">⭐<b>${playerLevel().lv}</b></div><div onclick="location.hash='shop'">💰<b>${coins()}</b></div><div onclick="location.hash='league'">🏆<b>${S.lg?LEAGUES[S.lg.idx].slice(0,4):'–'}</b></div></div>`;
+HSEC.push(['strip','Показатели',stripCard]);
+Object.assign(HDEF,{top:['hero','strip','month','hint'],today:['sched','work','gift','quest'],progress:['season','rank','paths','map'],more:['quote','level','league','streak']});
+const HUBS={train:['schedule','workout','warm','timer','paths'],an:['stats','radar','report','week','month','journal','dayreport','fame'],rew:['league','tree','showcase','book']};
+const HUBN={schedule:'Расписание',workout:'Тренировка',warm:'Разминка',timer:'Таймер',paths:'Пути',stats:'Обзор',radar:'Радар',report:'Неделя',week:'7 дней',month:'Месяц',journal:'Журнал',dayreport:'Отчёт',fame:'Стена славы',league:'Лиги',tree:'Древо',showcase:'Витрина',book:'Книга'};
+const hubOf=p=>Object.keys(HUBS).find(k=>HUBS[k].includes(p));
+const hubBar=p=>{const h=hubOf(p);return h?`<div class="hub">${HUBS[h].map(x=>`<a href="#${x}" class="${x===p?'on':''}">${HUBN[x]}</a>`).join('')}</div>`:''};
+const MENU2=[['Тренировка',[['schedule','flag','Тренировка и расписание'],['plan','plan','План на сегодня'],['calendar','calendar','Календарь'],['weight','scale','Вес']]],['Прогресс',[['stats','chart','Аналитика и отчёты'],['league','trophy','Награды, лиги, книга'],['map','map','Карта'],['other','grid','Призы и задания']]],['Настройки',[['homecfg','grid','Настроить главную'],['about','user','Обо мне'],['log','book','Changelog']]]];
+function openDrawer(){
+  const cur=location.hash.slice(1).split('-')[0]||'home',hub=hubOf(cur);
+  $('dpn').innerHTML=`<h2 style="margin:4px 0 0">Меню</h2>`+MENU2.map(([g,items])=>`<h3>${g}</h3>`+items.map(m=>{const on=cur===m[0]||(hub&&hubOf(m[0])===hub);return `<a href="#${m[0]}" onclick="closeDrawer()" style="${on?'color:#8fa6ff;font-weight:700':''}"><span>${ic(m[1],22)}</span>${m[2]}</a>`}).join('')).join('');
+  $('drawer').style.display='block';requestAnimationFrame(()=>$('drawer').classList.add('on'));
+}
+
 // инвентарь украшений
 function invView(){
   const g=game();
@@ -2217,7 +2235,7 @@ function draw(){
   else if(page==='log')html=logView();
   else if(page==='shop')html=shopView(k);
   else html=({profile:profileView,records:recordsView,add:addView}[page]||homeView)();
-  $('app').innerHTML=html;flushNews();
+  $('app').innerHTML=hubBar(page)+html;flushNews();
   $('nav').innerHTML=S.profile?[['home','home','Главная'],['records','trophy','Рекорды'],['pass','pass','Пропуск'],['shop','cart','Магазин'],['profile','user','Профиль']].map(n=>`<a href="#${n[0]}" class="${(page||'home')===n[0]?'on':''}"><span>${ic(n[1],23)}</span>${n[2]}</a>`).join(''):'';
 }
 // анимации перелистывания: направление зависит от порядка вкладок
