@@ -117,7 +117,7 @@ function fixApp(){
 window.onerror=function(m,src,line){lastError=m+' (строка '+line+')';if(!document.getElementById('app')||!document.getElementById('app').innerHTML)setTimeout(function(){rescue()},0)};
 setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.trim())rescue()},3500);
 </script>
-<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">5.0</small><div class="load"><i></i></div></div>
+<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">5.1</small><div class="load"><i></i></div></div>
 <div id="rest" onclick="stopRest()"></div><div id="fx"></div><div id="app"></div><nav id="nav"></nav><div id="toast"></div>
 <script>
 stage='код загружен';
@@ -298,8 +298,9 @@ function claim(){
   if(d.done)return toast('Сегодняшний приз уже получен');
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
-const LOGTYPE={'5.0':'Большое обновление','4.5':'Маленькое обновление','4.4':'Среднее обновление','4.3':'Среднее обновление','4.21':'Маленькое обновление','4.2':'Большое обновление','4.1':'Большое обновление','4.0':'Большое обновление','3.8':'Большое обновление','3.71':'Маленькое обновление','3.7':'Среднее обновление','3.6':'Среднее обновление','3.5':'Среднее обновление','3.4':'Среднее обновление','3.3':'Среднее обновление','3.2':'Большое обновление','3.21':'Маленькое обновление','3.1':'Среднее обновление','3.03':'Багфикс','3.02':'Багфикс','3.01':'Багфикс','3.0':'Большое обновление'};
+const LOGTYPE={'5.1':'Большое обновление','5.0':'Большое обновление','4.5':'Маленькое обновление','4.4':'Среднее обновление','4.3':'Среднее обновление','4.21':'Маленькое обновление','4.2':'Большое обновление','4.1':'Большое обновление','4.0':'Большое обновление','3.8':'Большое обновление','3.71':'Маленькое обновление','3.7':'Среднее обновление','3.6':'Среднее обновление','3.5':'Среднее обновление','3.4':'Среднее обновление','3.3':'Среднее обновление','3.2':'Большое обновление','3.21':'Маленькое обновление','3.1':'Среднее обновление','3.03':'Багфикс','3.02':'Багфикс','3.01':'Багфикс','3.0':'Большое обновление'};
 const LOG=[
+  ['5.1','21.12.2026',['Настройка меню: положение (снизу, сверху, слева, справа, скрыть), стиль, размер, подписи','Свой набор пунктов (2–7) и порядок','Кнопка ☰ и аватарка профиля в любом углу','Магазин: 7 цветных оформлений меню (неон, золото, закат, лёд и др.)'],'Большое обновление'],
   ['5.0','19.12.2026',['Редизайн: упражнения на главной по 3 в ряд, с медалью, рангом и рекордом','Полоска показателей сверху (серия, уровень, деньги, лига)','Меню сокращено до 11 пунктов и разбито на группы','Вкладки внутри разделов: Тренировка, Аналитика, Награды','Главная стала компактнее'],'Большое обновление'],
   ['4.5','18.12.2026',['Отчёт дня текстом: поделиться, скопировать или скачать .txt','Можно выбрать любую дату']],
   ['4.4','17.12.2026',['Упражнения из книги можно открыть за деньги (60, 150, 300 или 600 $ по редкости)','«Как делать»: пошаговые инструкции, советы по безопасности и ссылка на видео','Инструкция показывается и на странице упражнения'],'Среднее обновление'],
@@ -1555,7 +1556,7 @@ function openDrawer(){
   $('drawer').style.display='block';requestAnimationFrame(()=>$('drawer').classList.add('on'));
 }
 function closeDrawer(){$('drawer').classList.remove('on');setTimeout(()=>{$('drawer').style.display='none'},250)}
-function burgerTick(){$('burger').style.display=S.profile?'flex':'none'}
+function burgerTick(){applyMenu()}
 // настраиваемая главная
 const HSEC=[['quote','Фраза дня',quoteCard],['month','Итоги месяца',monthCard],['hero','Профиль',heroCard],['level','Уровень игрока',levelCard],['gift','Редкий подарок',giftCard],['hint','Подсказки',hintCard],['rank','Ранг недели',rankCard],['sched','Расписание на сегодня',scheduleCard],['work','Кнопка тренировки',workCard],['streak','Серия по плану',streakCard],['quest','Квесты недели',questCard],['paths','Мой путь рангов',pathCard],['map','Карта',mapCard]];
 // путь рангов
@@ -1961,11 +1962,72 @@ const HUBS={train:['schedule','workout','warm','timer','paths'],an:['stats','rad
 const HUBN={schedule:'Расписание',workout:'Тренировка',warm:'Разминка',timer:'Таймер',paths:'Пути',stats:'Обзор',radar:'Радар',report:'Неделя',week:'7 дней',month:'Месяц',journal:'Журнал',dayreport:'Отчёт',fame:'Стена славы',league:'Лиги',tree:'Древо',showcase:'Витрина',book:'Книга'};
 const hubOf=p=>Object.keys(HUBS).find(k=>HUBS[k].includes(p));
 const hubBar=p=>{const h=hubOf(p);return h?`<div class="hub">${HUBS[h].map(x=>`<a href="#${x}" class="${x===p?'on':''}">${HUBN[x]}</a>`).join('')}</div>`:''};
-const MENU2=[['Тренировка',[['schedule','flag','Тренировка и расписание'],['plan','plan','План на сегодня'],['calendar','calendar','Календарь'],['weight','scale','Вес']]],['Прогресс',[['stats','chart','Аналитика и отчёты'],['league','trophy','Награды, лиги, книга'],['map','map','Карта'],['other','grid','Призы и задания']]],['Настройки',[['homecfg','grid','Настроить главную'],['about','user','Обо мне'],['log','book','Changelog']]]];
+const MENU2=[['Тренировка',[['schedule','flag','Тренировка и расписание'],['plan','plan','План на сегодня'],['calendar','calendar','Календарь'],['weight','scale','Вес']]],['Прогресс',[['stats','chart','Аналитика и отчёты'],['league','trophy','Награды, лиги, книга'],['map','map','Карта'],['other','grid','Призы и задания']]],['Настройки',[['homecfg','grid','Настроить главную'],['menucfg','grid','Настроить меню'],['about','user','Обо мне'],['log','book','Changelog']]]];
 function openDrawer(){
   const cur=location.hash.slice(1).split('-')[0]||'home',hub=hubOf(cur);
   $('dpn').innerHTML=`<h2 style="margin:4px 0 0">Меню</h2>`+MENU2.map(([g,items])=>`<h3>${g}</h3>`+items.map(m=>{const on=cur===m[0]||(hub&&hubOf(m[0])===hub);return `<a href="#${m[0]}" onclick="closeDrawer()" style="${on?'color:#8fa6ff;font-weight:700':''}"><span>${ic(m[1],22)}</span>${m[2]}</a>`}).join('')).join('');
   $('drawer').style.display='block';requestAnimationFrame(()=>$('drawer').classList.add('on'));
+}
+
+// ---------- 5.1: настраиваемое меню и оформления меню ----------
+const MPOOL=[['home','Главная','home'],['records','Рекорды','trophy'],['pass','Пропуск','pass'],['shop','Магазин','cart'],['profile','Профиль','user'],['schedule','Тренировка','flag'],['workout','Старт','flag'],['stats','Аналитика','chart'],['league','Награды','trophy'],['journal','Журнал','plan'],['book','Книга','book'],['weight','Вес','scale'],['calendar','Календарь','calendar'],['map','Карта','map'],['menu','Меню','grid']];
+const MDEF=['home','records','pass','shop','profile'];
+const MSKINS=[['Стандартное',null],['Неон','#080614','#00f0ff','#00f0ff','0 0 18px #00f0ff55'],['Золото','#1c1606','#f5c542','#f5c542','0 0 16px #f5c54244'],['Закат','linear-gradient(90deg,#3a1226,#4a1d2e)','#ff7a3d','#ffb36b','0 0 16px #ff7a3d44'],['Лёд','#0a2233','#3ac8ff','#7ad8ff','0 0 16px #3ac8ff44'],['Изумруд','#07241a','#1fbf75','#4ade80','0 0 16px #1fbf7544'],['Сакура','#2a0f26','#ff6fb0','#ff9ad0','0 0 16px #ff6fb044'],['Радуга','#12121c','#8a5bff','#ffffff','0 0 16px #8a5bff66']];
+function menuCfg(){
+  const c=S.menu=S.menu&&typeof S.menu==='object'?S.menu:{},ok=(v,a,d)=>a.includes(v)?v:d;
+  c.pos=ok(c.pos,['bottom','top','left','right','hidden'],'bottom');c.style=ok(c.style,['glass','solid','minimal','capsule'],'glass');c.size=ok(c.size,['s','m','l'],'m');
+  c.burger=ok(c.burger,['tl','tr','bl','br','off'],'tl');c.prof=ok(c.prof,['tl','tr','bl','br','off'],'off');c.labels=c.labels!==false;
+  c.items=(Array.isArray(c.items)?c.items:MDEF).filter((x,i,a)=>MPOOL.some(p=>p[0]===x)&&a.indexOf(x)===i).slice(0,7);
+  if(c.items.length<2)c.items=MDEF.slice();
+  if(c.pos==='hidden'&&c.burger==='off')c.burger='tl';
+  if(c.pos!=='hidden'&&c.burger==='off'&&!c.items.includes('menu'))c.items=[...c.items.slice(0,6),'menu'];
+  return c;
+}
+function navHtml(page){
+  const c=menuCfg(),sz={s:20,m:23,l:27}[c.size],cur=page||'home',hub=hubOf(cur);
+  return c.items.map(id=>{
+    const m=MPOOL.find(p=>p[0]===id),on=id!=='menu'&&(cur===id||(hub&&hubOf(id)===hub)||(id==='schedule'&&['plan'].includes(cur)));
+    return id==='menu'?`<a href="javascript:void 0" onclick="openDrawer()"><span>${ic(m[2],sz)}</span><i>${m[1]}</i></a>`:`<a href="#${id}" class="${on?'on':''}"><span>${ic(m[2],sz)}</span><i>${m[1]}</i></a>`;
+  }).join('');
+}
+function applyMenu(){
+  const c=menuCfg(),P=c.pos,rail=P==='left'||P==='right',fs={s:10,m:11,l:12}[c.size],sk=MSKINS[Number(worn('menu').value)||0];
+  let idx=0;try{idx=Number(worn('menu').value)||0}catch(e){}
+  const skin=MSKINS[idx];
+  let css='';
+  if(P==='hidden')css+='nav{display:none!important}';
+  else{
+    const pos={bottom:'top:auto;bottom:10px;left:10px;right:10px;max-width:520px;margin:auto;flex-direction:row;',top:'top:10px;bottom:auto;left:58px;right:58px;max-width:520px;margin:auto;flex-direction:row;',left:'left:8px;right:auto;top:60px;bottom:60px;width:64px;max-width:none;margin:0;flex-direction:column;',right:'right:8px;left:auto;top:60px;bottom:60px;width:64px;max-width:none;margin:0;flex-direction:column;'}[P];
+    const look={glass:'background:#161a28e6;backdrop-filter:blur(14px);border:1px solid #ffffff1f;border-radius:22px;box-shadow:0 10px 30px #000a;',solid:'background:#10131c;border:1px solid #272c3d;border-radius:14px;box-shadow:none;backdrop-filter:none;',minimal:'background:'+(P==='bottom'?'linear-gradient(to top,#0d0f16f2,#0d0f1600)':'transparent')+';border:0;border-radius:0;box-shadow:none;backdrop-filter:none;',capsule:'background:#161a28f2;border:1px solid #ffffff22;border-radius:44px;padding:4px;box-shadow:0 8px 24px #000a;backdrop-filter:blur(12px);'}[c.style];
+    css+=`nav{display:flex!important;position:fixed;z-index:8;overflow:hidden;${pos}${look}}nav a{font-size:${fs}px;${rail?'padding:8px 0;':''}${c.style==='capsule'?'border-radius:34px;':''}}nav a i{font-style:normal;${c.labels?'':'display:none'}}nav a span{display:flex;justify-content:center;height:${{s:22,m:27,l:31}[c.size]}px}${c.style==='capsule'?'nav a.on{background:#ffffff1f!important}':''}${c.style==='minimal'?'nav a.on{background:none!important}':''}`;
+    if(skin[1]){const[,bg,bd,ac,gl]=skin;css+=`nav{background:${bg}!important;border:1px solid ${bd}!important;box-shadow:${gl}!important;${idx===7?'animation:mnuhue 6s linear infinite;':''}}nav a.on{color:${ac}!important;background:linear-gradient(180deg,${bd}33,transparent)!important}nav a.on .ic{filter:drop-shadow(0 0 7px ${bd})!important}`}
+  }
+  css+=`@keyframes mnuhue{to{filter:hue-rotate(360deg)}}#app{padding-top:${P==='top'?80:36}px;${P==='left'?'padding-left:78px;':''}${P==='right'?'padding-right:78px;':''}}`;
+  const corner=(k,off)=>{const v=k[0]==='t'?'top':'bottom',h=k[1]==='l'?'left':'right',vo=(v==='bottom'&&P==='bottom')?86:10;return `${v}:${vo}px;${h}:${10+off}px;`};
+  const same=c.burger===c.prof&&c.prof!=='off';
+  const b=$('burger'),pb=$('pbtn');
+  if(b){b.style.cssText='';css+=`#burger{${c.burger==='off'?'display:none!important;':corner(c.burger,0)+'top:auto;'.slice(0,0)}}`}
+  if(pb){css+=`#pbtn{${c.prof==='off'?'display:none!important;':corner(c.prof,same?48:0)}}`;pb.innerHTML=S.profile&&c.prof!=='off'?avatar(worn('avatar').value,'border:2px solid #ffffff55',36):''}
+  const st=$('mnu')||(()=>{const x=document.createElement('style');x.id='mnu';document.head.appendChild(x);return x})();
+  st.textContent=css;
+  if(b)b.style.display=S.profile&&c.burger!=='off'?'flex':'none';
+  if(pb)pb.style.display=S.profile&&c.prof!=='off'?'flex':'none';
+}
+(()=>{const x=document.createElement('style');x.textContent='#pbtn{position:fixed;z-index:9;width:40px;height:40px;border-radius:50%;background:#161a28e6;border:1px solid #ffffff1f;align-items:center;justify-content:center;display:none}';document.head.appendChild(x);const p=document.createElement('div');p.id='pbtn';p.onclick=()=>{location.hash='profile'};document.body.appendChild(p)})();
+function setMenu(k,v){menuCfg()[k]=v;save();render()}
+function toggleMItem(id){const c=menuCfg(),i=c.items.indexOf(id);if(i>=0){if(c.items.length<=2)return toast('Нужно минимум 2 пункта');c.items.splice(i,1)}else{if(c.items.length>=7)return toast('Максимум 7 пунктов');c.items.push(id)}save();render()}
+function moveMItem(id,d){const a=menuCfg().items,i=a.indexOf(id),j=i+d;if(i<0||j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];save();render()}
+function menucfgView(){
+  const c=menuCfg(),chip=(k,v,l)=>`<a href="javascript:void 0" class="${c[k]===v?'on':''}" onclick="setMenu('${k}','${v}')">${l}</a>`;
+  const crn=k=>[['tl','↖ верх слева'],['tr','↗ верх справа'],['bl','↙ низ слева'],['br','↘ низ справа'],['off','Нет']].map(x=>chip(k,x[0],x[1])).join('');
+  return back('Настроить меню')+`<div class="dim" style="margin-bottom:8px">Меняется сразу. Если запутался, внизу есть кнопка «Сбросить».</div>
+  <div class="card"><h2>Положение</h2><div class="chips">${[['bottom','Снизу'],['top','Сверху'],['left','Слева'],['right','Справа'],['hidden','Скрыть']].map(x=>chip('pos',x[0],x[1])).join('')}</div></div>
+  <div class="card"><h2>Стиль</h2><div class="chips">${[['glass','Стекло'],['solid','Плотное'],['minimal','Минимализм'],['capsule','Капсула']].map(x=>chip('style',x[0],x[1])).join('')}</div><div class="dim" style="margin-top:8px">Цветные оформления (неон, золото и др.) покупаются в магазине, вкладка «Меню».</div><button class="sec" onclick="location.hash='shop-menu'">Оформления меню в магазине</button></div>
+  <div class="card"><h2>Размер и подписи</h2><div class="chips">${[['s','Мелко'],['m','Средне'],['l','Крупно']].map(x=>chip('size',x[0],x[1])).join('')}<a href="javascript:void 0" class="${c.labels?'on':''}" onclick="setMenu('labels',${!c.labels})">Подписи: ${c.labels?'да':'нет'}</a></div></div>
+  <div class="card"><h2>Кнопка ☰ (всё меню)</h2><div class="chips">${crn('burger')}</div></div>
+  <div class="card"><h2>Профиль в углу</h2><div class="chips">${crn('prof')}</div><div class="dim" style="margin-top:6px">Круглая аватарка, по нажатию открывает профиль.</div></div>
+  <div class="card"><h2>Пункты меню (${c.items.length}/7)</h2><div class="dim" style="margin-bottom:6px">Выбранные идут по порядку. Минимум 2, максимум 7.</div>${[...c.items,...MPOOL.map(p=>p[0]).filter(x=>!c.items.includes(x))].map(id=>{const m=MPOOL.find(p=>p[0]===id),on=c.items.includes(id);return `<div class="step" style="opacity:${on?1:.55}"><span>${ic(m[2],20)} ${m[1]}</span><span>${on?`<button class="sec" style="width:44px;display:inline-block;padding:4px" onclick="moveMItem('${id}',-1)">↑</button> <button class="sec" style="width:44px;display:inline-block;padding:4px" onclick="moveMItem('${id}',1)">↓</button> `:''}<button class="${on?'':'sec'}" style="width:70px;display:inline-block;padding:4px" onclick="toggleMItem('${id}')">${on?'Убрать':'Добавить'}</button></span></div>`}).join('')}</div>
+  <button class="sec" onclick="S.menu={};save();render()">Сбросить меню</button>`;
 }
 
 // инвентарь украшений
@@ -1978,7 +2040,7 @@ function invView(){
   +`<h2>Титулы · ${g.titles.length}</h2><div class="card">${g.titles.map((t,k)=>`<div class="step" style="border-color:#f5c542" onclick="wearTitle(${k})"><span>🏷 ${esc(t)}</span><b>${g.use.title===t?'Снять':'Надеть'}</b></div>`).join('')||'<div class="dim">Пока нет титулов</div>'}</div>`;
 }
 function wear(id){const g=game(),i=ITEMS[id];if(!i)return;if(g.use[i.cat]===id)delete g.use[i.cat];else g.use[i.cat]=id;save();render()}
-const preview=i=>i.cat==='medal'?`<div class="pv">${medal(4,0,56,Number(i.value))}</div>`:i.cat==='theme'?`<div class="pv" style="background:${THEMES[i.value][3]};border:1px solid #444c66"><span style="padding:4px 12px;border-radius:10px;background:linear-gradient(135deg,${THEMES[i.value][1]},${THEMES[i.value][2]});font-weight:700">Aa</span></div>`:i.cat==='live'?`<div class="pv">${avatar(worn('avatar').value,'border:3px solid #333a52',48,Number(i.value))}</div>`:i.cat==='avatar'?`<div class="pv" style="font-size:36px">${i.value}</div>`:i.cat==='frame'?`<div class="pv">${avatar(worn('avatar').value,i.value,50)}</div>`:i.cat==='color'?`<div class="pv" style="font-size:22px;font-weight:800"><span style="${i.value}">${esc(game().nick)}</span></div>`:i.cat==='fx'?`<div class="pv" style="font-size:34px">${i.value||'∅'}</div>`:`<div class="pv" style="background:${i.value};border:1px solid #444c66"></div>`;
+const preview=i=>i.cat==='medal'?`<div class="pv">${medal(4,0,56,Number(i.value))}</div>`:i.cat==='menu'?`<div class="pv"><div style="display:flex;gap:6px;padding:7px 10px;border-radius:14px;background:${MSKINS[i.value][1]||'#161a28'};border:1px solid ${MSKINS[i.value][2]||'#ffffff33'};box-shadow:${MSKINS[i.value][4]||'none'}"><span style="width:10px;height:10px;border-radius:50%;background:${MSKINS[i.value][3]||'#8fa6ff'}"></span><span style="width:10px;height:10px;border-radius:50%;background:#8f96ad"></span><span style="width:10px;height:10px;border-radius:50%;background:#8f96ad"></span></div></div>`:i.cat==='theme'?`<div class="pv" style="background:${THEMES[i.value][3]};border:1px solid #444c66"><span style="padding:4px 12px;border-radius:10px;background:linear-gradient(135deg,${THEMES[i.value][1]},${THEMES[i.value][2]});font-weight:700">Aa</span></div>`:i.cat==='live'?`<div class="pv">${avatar(worn('avatar').value,'border:3px solid #333a52',48,Number(i.value))}</div>`:i.cat==='avatar'?`<div class="pv" style="font-size:36px">${i.value}</div>`:i.cat==='frame'?`<div class="pv">${avatar(worn('avatar').value,i.value,50)}</div>`:i.cat==='color'?`<div class="pv" style="font-size:22px;font-weight:800"><span style="${i.value}">${esc(game().nick)}</span></div>`:i.cat==='fx'?`<div class="pv" style="font-size:34px">${i.value||'∅'}</div>`:`<div class="pv" style="background:${i.value};border:1px solid #444c66"></div>`;
 
 // ---------- пропуск по эскизу ----------
 const eventBox=(ev)=>{const done=evDone().includes(ev.id),cur=Math.min(eventCur(ev),ev.target);return `<b class="evn">${ev.name}</b><div>${ev.text}</div>${bar(done?100:cur/ev.target*100,'#ff4f73')}<div class="dim">${done?'✅ Выполнено':cur+' из '+ev.target+' · '+(ev.title?ev.prize+' $ и титул':ev.gift?'украшение':ev.prize+' $')}</div>`};
@@ -2026,7 +2088,7 @@ function chancesView(){
 }
 
 // ---------- валюта, магазин, украшения, титулы ----------
-const CATS=[['avatar','Аватарки'],['frame','Рамки'],['bg','Фоны'],['card','Карточки'],['color','Цвет ника'],['fx','Эффекты'],['medal','Медали'],['theme','Темы'],['live','Живой профиль']];
+const CATS=[['avatar','Аватарки'],['frame','Рамки'],['bg','Фоны'],['card','Карточки'],['color','Цвет ника'],['fx','Эффекты'],['medal','Медали'],['theme','Темы'],['live','Живой профиль'],['menu','Меню']];
 const ITEMS={};
 function item(cat,n,name,value,price){ITEMS[cat+n]={id:cat+n,cat,name,value,price}}
 '🙂 😎 🤠 🥷 🧙 🦸 🤖 👽 👻 💀 🎃 🐱 🐶 🦊 🐺 🦁 🐯 🐻 🐼 🐨 🐸 🐵 🦍 🐲 🐉 🦅 🦉 🦈 🐊 🦂 🐍 🦄 🐝 🐙 🦖 🦏 🐂 🐗 🦬 🐧 🔥 ⚡ 🌟 🌙 🌋 🌪 💎 👑 🏆 🥇 💪 🏋 🤸 🚀 🛡 ⚔'.split(' ').forEach((a,i)=>item('avatar',i,a,a,i?30+Math.floor(i/8)*30:0));
@@ -2039,6 +2101,7 @@ const TINTS=[['Белая','#eef0f7'],['Красная','#ff4f5e'],['Алая','
 MEDALD.forEach((d,j)=>item('medal',j,d[0],j,j?120+j*15:0));
 THEMES.forEach((t,j)=>item('theme',j,t[0],j,j?220+j*30:0));
 LIVES.forEach((n,j)=>item('live',j,n,j,j?150+j*35:0));
+MSKINS.forEach((t,j)=>item('menu',j,t[0],j,j?120+j*40:0));
 TINTS.forEach((t,i)=>item('color',i,t[0],`color:${t[1]}`,i?40+i*5:0));
 [['Огненный','#ff3d3d,#ffd23d'],['Ледяной','#8ef,#77f'],['Радуга','red,orange,yellow,lime,cyan,violet'],['Неоновый','#0ff,#f0f'],['Золотой слиток','#a67c00,#fff2b0,#a67c00'],['Ядовитый','#b6f23a,#2ee6c5'],['Закатный','#ff8a2a,#ff2e88,#a86bff'],['Серебряный','#777,#fff,#777']].forEach((g,i)=>item('color',14+i,g[0],`background:linear-gradient(90deg,${g[1]});-webkit-background-clip:text;background-clip:text;color:transparent`,200+i*30));
 [['Без эффекта',''],['Снег','❄'],['Звёзды','⭐'],['Огоньки','🔥'],['Молнии','⚡'],['Сердца','❤'],['Листья','🍁'],['Сакура','🌸'],['Пузыри','🫧'],['Монеты','🪙'],['Алмазы','💎'],['Короны','👑'],['Гантели','🏋'],['Конфетти','🎉'],['Призраки','👻'],['Метеоры','☄'],['Бабочки','🦋'],['Мячи','⚽']].forEach((f,i)=>item('fx',i,f[0],f[1],i?150+i*20:0));
@@ -2104,7 +2167,7 @@ function shopView(cat){
   if(cat==='bundle')return shopHead('bundle')+bundleView();
   if(!CATS.some(c=>c[0]===cat))cat='avatar';
   const g=game(),list=Object.values(ITEMS).filter(i=>i.cat===cat&&(!i.pass||g.owned.includes(i.id)));
-  const preview=i=>i.cat==='medal'?`<div class="pv">${medal(4,0,56,Number(i.value))}</div>`:i.cat==='theme'?`<div class="pv" style="background:${THEMES[i.value][3]};border:1px solid #444c66"><span style="padding:4px 12px;border-radius:10px;background:linear-gradient(135deg,${THEMES[i.value][1]},${THEMES[i.value][2]});font-weight:700">Aa</span></div>`:i.cat==='live'?`<div class="pv">${avatar(worn('avatar').value,'border:3px solid #333a52',48,Number(i.value))}</div>`:i.cat==='avatar'?`<div class="pv" style="font-size:36px">${i.value}</div>`:i.cat==='frame'?`<div class="pv">${avatar(worn('avatar').value,i.value,50)}</div>`:i.cat==='color'?`<div class="pv" style="font-size:22px;font-weight:800"><span style="${i.value}">${esc(g.nick)}</span></div>`:i.cat==='fx'?`<div class="pv" style="font-size:34px">${i.value||'∅'}</div>`:`<div class="pv" style="background:${i.value};border:1px solid #444c66"></div>`;
+  const preview=i=>i.cat==='medal'?`<div class="pv">${medal(4,0,56,Number(i.value))}</div>`:i.cat==='menu'?`<div class="pv"><div style="display:flex;gap:6px;padding:7px 10px;border-radius:14px;background:${MSKINS[i.value][1]||'#161a28'};border:1px solid ${MSKINS[i.value][2]||'#ffffff33'};box-shadow:${MSKINS[i.value][4]||'none'}"><span style="width:10px;height:10px;border-radius:50%;background:${MSKINS[i.value][3]||'#8fa6ff'}"></span><span style="width:10px;height:10px;border-radius:50%;background:#8f96ad"></span><span style="width:10px;height:10px;border-radius:50%;background:#8f96ad"></span></div></div>`:i.cat==='theme'?`<div class="pv" style="background:${THEMES[i.value][3]};border:1px solid #444c66"><span style="padding:4px 12px;border-radius:10px;background:linear-gradient(135deg,${THEMES[i.value][1]},${THEMES[i.value][2]});font-weight:700">Aa</span></div>`:i.cat==='live'?`<div class="pv">${avatar(worn('avatar').value,'border:3px solid #333a52',48,Number(i.value))}</div>`:i.cat==='avatar'?`<div class="pv" style="font-size:36px">${i.value}</div>`:i.cat==='frame'?`<div class="pv">${avatar(worn('avatar').value,i.value,50)}</div>`:i.cat==='color'?`<div class="pv" style="font-size:22px;font-weight:800"><span style="${i.value}">${esc(g.nick)}</span></div>`:i.cat==='fx'?`<div class="pv" style="font-size:34px">${i.value||'∅'}</div>`:`<div class="pv" style="background:${i.value};border:1px solid #444c66"></div>`;
   return `<h1>Магазин</h1><button class="sec" style="margin-bottom:12px" onclick="location.hash='inv'">🎒 Мой инвентарь</button><div class="card"><div class="big">${coins()} $</div><div class="dim">Ежедневный приз, +10 за тренировку и награды за ранги</div></div>
   ${shopChips(cat)}
   <div class="dim" style="margin:8px 0">Товаров: ${list.length} из ${Object.keys(ITEMS).length}</div>
@@ -2218,6 +2281,7 @@ function draw(){
   else if(page==='tree')html=treeView();
   else if(page==='about')html=back('Обо мне')+aboutCard();
   else if(page==='showcase')html=showcaseView();
+  else if(page==='menucfg')html=menucfgView();
   else if(page==='report')html=reportView();
   else if(page==='fame')html=fameView();
   else if(page==='timer')html=timerView();
@@ -2236,7 +2300,7 @@ function draw(){
   else if(page==='shop')html=shopView(k);
   else html=({profile:profileView,records:recordsView,add:addView}[page]||homeView)();
   $('app').innerHTML=hubBar(page)+html;flushNews();
-  $('nav').innerHTML=S.profile?[['home','home','Главная'],['records','trophy','Рекорды'],['pass','pass','Пропуск'],['shop','cart','Магазин'],['profile','user','Профиль']].map(n=>`<a href="#${n[0]}" class="${(page||'home')===n[0]?'on':''}"><span>${ic(n[1],23)}</span>${n[2]}</a>`).join(''):'';
+  $('nav').innerHTML=S.profile?navHtml(page):'';
 }
 // анимации перелистывания: направление зависит от порядка вкладок
 const ORDER={home:0,records:1,pass:2,shop:3,profile:4,other:5};
