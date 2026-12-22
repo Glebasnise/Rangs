@@ -117,7 +117,7 @@ function fixApp(){
 window.onerror=function(m,src,line){lastError=m+' (строка '+line+')';if(!document.getElementById('app')||!document.getElementById('app').innerHTML)setTimeout(function(){rescue()},0)};
 setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.trim())rescue()},3500);
 </script>
-<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">6.1</small><div class="load"><i></i></div></div>
+<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">6.2</small><div class="load"><i></i></div></div>
 <div id="rest" onclick="stopRest()"></div><div id="fx"></div><div id="app"></div><nav id="nav"></nav><div id="toast"></div>
 <script>
 stage='код загружен';
@@ -300,8 +300,9 @@ function claim(){
   if(d.done)return toast('Сегодняшний приз уже получен');
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
-const LOGTYPE={'6.1':'Маленькое обновление','6.0':'Большое обновление','5.6':'Среднее обновление','5.5':'Среднее обновление','5.4':'Маленькое обновление','5.3':'Большое обновление','5.2':'Среднее обновление','5.1':'Большое обновление','5.0':'Большое обновление','4.5':'Маленькое обновление','4.4':'Среднее обновление','4.3':'Среднее обновление','4.21':'Маленькое обновление','4.2':'Большое обновление','4.1':'Большое обновление','4.0':'Большое обновление','3.8':'Большое обновление','3.71':'Маленькое обновление','3.7':'Среднее обновление','3.6':'Среднее обновление','3.5':'Среднее обновление','3.4':'Среднее обновление','3.3':'Среднее обновление','3.2':'Большое обновление','3.21':'Маленькое обновление','3.1':'Среднее обновление','3.03':'Багфикс','3.02':'Багфикс','3.01':'Багфикс','3.0':'Большое обновление'};
+const LOGTYPE={'6.2':'Маленькое обновление','6.1':'Маленькое обновление','6.0':'Большое обновление','5.6':'Среднее обновление','5.5':'Среднее обновление','5.4':'Маленькое обновление','5.3':'Большое обновление','5.2':'Среднее обновление','5.1':'Большое обновление','5.0':'Большое обновление','4.5':'Маленькое обновление','4.4':'Среднее обновление','4.3':'Среднее обновление','4.21':'Маленькое обновление','4.2':'Большое обновление','4.1':'Большое обновление','4.0':'Большое обновление','3.8':'Большое обновление','3.71':'Маленькое обновление','3.7':'Среднее обновление','3.6':'Среднее обновление','3.5':'Среднее обновление','3.4':'Среднее обновление','3.3':'Среднее обновление','3.2':'Большое обновление','3.21':'Маленькое обновление','3.1':'Среднее обновление','3.03':'Багфикс','3.02':'Багфикс','3.01':'Багфикс','3.0':'Большое обновление'};
 const LOG=[
+  ['6.2','22.12.2026',['Учёба: оценки по шкале 1–10, средний балл, средний по предметам, ранг оценок','За оценку +3 💡 Знания, за 9 и 10 ещё +5']],
   ['6.1','22.12.2026',['Раздел «Навыки» стал «Учёбой»: предметы, ранги, своя валюта 💡 Знания, титулы от Первоклашки до Академика','Раздел «Игры» убран из «Мира» (осталось 5 разделов)']],
   ['6.0','22.12.2026',['Новый раздел «Мир» (меню → Мир): шесть разделов, у каждого своя валюта, свои ранги и свой магазин','🎓 Навыки: любые навыки с нормой «Мастер», ранги от Камня до Олимпии, валюта 💡 Идеи','🌱 Привычки: отметки за 7 дней, серии, ранг по самой длинной серии, валюта 🌱 Ростки','💰 Бюджет: доходы и расходы, итоги месяца, цель накоплений, валюта 🪙 Монеты','🍎 Питание: калории и белок, дни «в цель», валюта 🍎 Яблоки','🎮 Игры: память, реакция, счёт за 30 секунд, рекорды и ранги, валюта 🎮 Фишки','📚 Коллекция: фильмы, книги, игры с оценкой 1–10 и рангами, валюта ⭐ Звёзды','В каждом разделе магазин титулов и цветов за свою валюту']],
   ['5.6','22.12.2026',['Прогноз рангов: когда достигнешь следующего ранга по твоему темпу (в упражнении и общий список в меню)','Быстрая запись: кнопка «+» на экране, выбрал упражнение, вписал результат, готово','Проверка на ошибки по всем страницам']],
@@ -2236,7 +2237,7 @@ const wsec=id=>WSEC.find(x=>x[0]===id)||WSEC[0];
 const wst=()=>{
   if(!S.w||typeof S.w!=='object')S.w={};const w=S.w;
   ['cur','own','use'].forEach(k=>{if(!w[k]||typeof w[k]!=='object')w[k]={}});
-  ['skill','hab','col'].forEach(k=>{if(!Array.isArray(w[k]))w[k]=[]});
+  ['skill','hab','col','gr'].forEach(k=>{if(!Array.isArray(w[k]))w[k]=[]});
   if(!w.mon||typeof w.mon!=='object')w.mon={goal:1000,e:[],pd:{}};
   if(!Array.isArray(w.mon.e))w.mon.e=[];if(!w.mon.pd)w.mon.pd={};if(!(w.mon.goal>0))w.mon.goal=1000;
   if(!w.food||typeof w.food!=='object')w.food={kcal:2500,prot:120,e:[],aw:{},pd:{}};
@@ -2285,7 +2286,7 @@ function wSkillRank(){const w=wst();return wrank(w.skill.reduce((a,k)=>a+wscore(
 function wskillView(){
   const w=wst(),r=wSkillRank();
   return wBack()+wHead('skill',r,'Заведи предметы: английский, математика, программирование. Записывай, сколько выучил (слов, страниц, задач, минут). Ранг предмета растёт с суммой. +5 за запись, +20 за новый ранг.')+
-  w.skill.map((k,j)=>{const kr=wrank(skillRec(k),k.max);return `<div class="card"><div class="flex"><div>${medal(kr.i,kr.n,48)}</div><div class="grow"><h3 style="margin:0">${esc(k.name)}</h3><div class="dim">${kr.name} · рекорд ${fmt(skillRec(k))} ${esc(k.u)}${kr.n?'':' → '+fmt(kr.to)}</div></div><button class="sec" style="width:auto" onclick="wsDel(${j})">✕</button></div>${bar(kr.pct,kr.color)}<div class="row"><input id="wsv${j}" inputmode="decimal" placeholder="${esc(k.u)}"><button style="width:auto" onclick="wsRes(${j})">+ Записать</button></div></div>`}).join('')+
+  gradesCard()+w.skill.map((k,j)=>{const kr=wrank(skillRec(k),k.max);return `<div class="card"><div class="flex"><div>${medal(kr.i,kr.n,48)}</div><div class="grow"><h3 style="margin:0">${esc(k.name)}</h3><div class="dim">${kr.name} · рекорд ${fmt(skillRec(k))} ${esc(k.u)}${kr.n?'':' → '+fmt(kr.to)}</div></div><button class="sec" style="width:auto" onclick="wsDel(${j})">✕</button></div>${bar(kr.pct,kr.color)}<div class="row"><input id="wsv${j}" inputmode="decimal" placeholder="${esc(k.u)}"><button style="width:auto" onclick="wsRes(${j})">+ Записать</button></div></div>`}).join('')+
   `<div class="card"><h2>Новый предмет</h2><label>Название<input id="wsn" maxlength="30" placeholder="Например: Английский"></label><div class="chips" style="margin-top:8px">${['Английский','Математика','Программирование','Чтение','Химия','История'].map(n=>`<a href="javascript:void 0" onclick="$('wsn').value='${n}'">${n}</a>`).join('')}</div><label>Что считаем<input id="wsu" maxlength="12" placeholder="слов, страниц, задач, минут" value="минут"></label><label>Сколько нужно для «Мастера»<input id="wsm" inputmode="decimal" placeholder="Например: 3000"></label><button onclick="wsAdd()">Добавить предмет</button></div>`;
 }
 function wsAdd(){
@@ -2301,6 +2302,28 @@ function wsRes(j){
   toast((wscore(b)>wscore(a)?'🎉 Новый ранг: '+b.name:'Записано')+' · +'+g+' 💡');
 }
 function wsDel(j){if(sure('ws'+j,'Нажми ещё раз, чтобы удалить предмет')){wst().skill.splice(j,1);save();render()}}
+
+
+// оценки (шкала 1–10)
+const grAvg=a=>a.length?a.reduce((x,y)=>x+y.g,0)/a.length:0;
+function gradesCard(){
+  const w=wst(),by={};w.gr.forEach(x=>(by[x.s]=by[x.s]||[]).push(x));
+  const names=[...new Set([...w.skill.map(k=>k.name),...Object.keys(by)])],all=grAvg(w.gr),r=wrank(all,9.5);
+  return `<div class="card"><h2>📝 Оценки</h2><div class="flex"><div>${w.gr.length?medal(r.i,r.n,48):''}</div><div class="grow"><div>Средний балл: <b>${w.gr.length?(Math.round(all*100)/100):'—'}</b></div><div class="dim">${w.gr.length?'Ранг оценок: '+r.name+' · оценок: '+w.gr.length:'Шкала 1–10. +3 💡 за оценку, +5 за 9 и 10'}</div></div></div>
+  ${Object.keys(by).map(n=>{const a=grAvg(by[n]),q=wrank(a,9.5);return `<div class="step" style="border-color:${q.color}"><span>${esc(n)} · ${by[n].length} шт.</span><b>${Math.round(a*100)/100}</b></div>`}).join('')}
+  <input id="wgs" maxlength="30" placeholder="Предмет"><div class="chips" style="margin-top:8px">${names.slice(0,8).map((n,i)=>`<a href="javascript:void 0" onclick="$('wgs').value=wst().gr.map(x=>x.s).concat(wst().skill.map(k=>k.name)).filter((v,j,A)=>A.indexOf(v)===j)[${i}]">${esc(n)}</a>`).join('')}</div>
+  <div class="row"><select id="wgg">${[10,9,8,7,6,5,4,3,2,1].map(n=>`<option value="${n}">${n}</option>`).join('')}</select><button onclick="wgAdd()">Записать оценку</button></div>
+  ${w.gr.length?`<div class="dim" style="margin-top:8px">Последние:</div>`+w.gr.map((x,j)=>`<div class="flex"><span class="grow">${esc(x.d)} · ${esc(x.s)}</span><b>${x.g}</b><button class="sec" style="width:auto;margin:0 0 0 8px" onclick="wgDel(${j})">✕</button></div>`).reverse().slice(0,8).join(''):''}</div>`;
+}
+function wgAdd(){
+  const w=wst(),sub=$('wgs').value.trim().slice(0,30),g=Number($('wgg').value);
+  if(!sub)return toast('Впиши предмет');if(!(g>=1&&g<=10))return toast('Оценка от 1 до 10');
+  const a=wscore(wrank(grAvg(w.gr),9.5));w.gr.push({s:sub,g,d:today()});
+  let c=3+(g>=9?5:0);if(wscore(wrank(grAvg(w.gr),9.5))>a&&w.gr.length>=5)c+=20;
+  wgain('skill',c);save();render();toast('Записано · +'+c+' 💡');
+}
+function wgDel(j){if(sure('wg'+j))
+{wst().gr.splice(j,1);save();render()}}
 
 // ---- 2. Привычки ----
 const wDayStr=off=>{const d=new Date();d.setDate(d.getDate()+off);return d.toLocaleDateString('ru-RU')};
