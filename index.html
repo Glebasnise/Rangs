@@ -117,7 +117,7 @@ function fixApp(){
 window.onerror=function(m,src,line){lastError=m+' (строка '+line+')';if(!document.getElementById('app')||!document.getElementById('app').innerHTML)setTimeout(function(){rescue()},0)};
 setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.trim())rescue()},3500);
 </script>
-<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">5.4</small><div class="load"><i></i></div></div>
+<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">5.5</small><div class="load"><i></i></div></div>
 <div id="rest" onclick="stopRest()"></div><div id="fx"></div><div id="app"></div><nav id="nav"></nav><div id="toast"></div>
 <script>
 stage='код загружен';
@@ -300,8 +300,9 @@ function claim(){
   if(d.done)return toast('Сегодняшний приз уже получен');
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
-const LOGTYPE={'5.4':'Маленькое обновление','5.3':'Большое обновление','5.2':'Среднее обновление','5.1':'Большое обновление','5.0':'Большое обновление','4.5':'Маленькое обновление','4.4':'Среднее обновление','4.3':'Среднее обновление','4.21':'Маленькое обновление','4.2':'Большое обновление','4.1':'Большое обновление','4.0':'Большое обновление','3.8':'Большое обновление','3.71':'Маленькое обновление','3.7':'Среднее обновление','3.6':'Среднее обновление','3.5':'Среднее обновление','3.4':'Среднее обновление','3.3':'Среднее обновление','3.2':'Большое обновление','3.21':'Маленькое обновление','3.1':'Среднее обновление','3.03':'Багфикс','3.02':'Багфикс','3.01':'Багфикс','3.0':'Большое обновление'};
+const LOGTYPE={'5.5':'Среднее обновление','5.4':'Маленькое обновление','5.3':'Большое обновление','5.2':'Среднее обновление','5.1':'Большое обновление','5.0':'Большое обновление','4.5':'Маленькое обновление','4.4':'Среднее обновление','4.3':'Среднее обновление','4.21':'Маленькое обновление','4.2':'Большое обновление','4.1':'Большое обновление','4.0':'Большое обновление','3.8':'Большое обновление','3.71':'Маленькое обновление','3.7':'Среднее обновление','3.6':'Среднее обновление','3.5':'Среднее обновление','3.4':'Среднее обновление','3.3':'Среднее обновление','3.2':'Большое обновление','3.21':'Маленькое обновление','3.1':'Среднее обновление','3.03':'Багфикс','3.02':'Багфикс','3.01':'Багфикс','3.0':'Большое обновление'};
 const LOG=[
+  ['5.5','22.12.2026',['Лиги: теперь 12 штук (от Деревянной до Легендарной), считаются по неделям','Повышение сразу, как набрал нужные очки; нужное количество растёт с каждой лигой','Если за неделю набрал меньше минимума — понижение на лигу ниже','Карта: 12 локаций вместо 8, очков нужно намного больше','Чем больше у тебя упражнений, тем больше очков нужно на каждую локацию','Награды за новые локации выросли']],
   ['5.4','22.12.2026',['Новая категория магазина «Картинки»: вместо цифры в медали — картинка','8 наборов: Эволюция животных, Оружие, Огонь и энергия, Космос, Сокровища, Мифические существа, Сила, Кристаллы (рисованные)','Работают с любым дизайном медали']],
   ['5.3','22.12.2026',['Новые звания: Камень, Бронза, Серебро, Золото, Алмаз, Платина, Мастер, Олимпия','Уровни «МАКС х1, х2…» убраны: Олимпия — высшее звание','Престиж теперь открывается на звании «Олимпия»'],'Большое обновление'],
   ['5.2','22.12.2026',['Меню: форма кнопок (круги, квадраты, пилюли, шестигранники), расположение (по центру, раздельные, большая кнопка), индикатор выбранной','11 видов панели, включая «Как в первых версиях», брутализм, ретро-терминал, бумагу, карбон','13 готовых стилей одним нажатием','Эмодзи-значки как в первых версиях'],'Среднее обновление'],
@@ -1127,15 +1128,22 @@ map:'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6M9 4v14M15 6v14',bolt:'M13 2 4 14h7l-1 8 
 cloud:'M7 18a4 4 0 0 1-.5-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9z',lock:'M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3',flag:'M5 21V4M5 4h12l-2 4 2 4H5'};
 const ic=(n,size=24)=>`<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${PATHS[n]}"/></svg>`;
 
-// название, нужно очков, цвет, описание
-const PLACES=[['Двор новичка',0,'#8a8f99','Здесь всё начинается'],['Школьный турник',3,'#cd8b52','Первые уверенные подходы'],['Парк воркаута',8,'#4ade80','Тренировки входят в привычку'],['Подвальная качалка',14,'#5fd8ff','Железо тебя уже знает'],['Спортзал чемпионов',20,'#6f8bff','Техника и характер'],['Горный лагерь',27,'#c38bff','Выносливость на высоте'],['Арена мастеров',34,'#ff4f73','Сюда доходят немногие'],['Вершина легенд',42,'#f5c542','Ты легенда']];
-// очки: ступень ранга в каждом упражнении (МАКС х даёт ещё, до 3)
-const points=()=>S.ex.reduce((a,e)=>{const s=status(live(e));return a+s.i+Math.min(s.n,3)},0);
-const placeAt=p=>PLACES.reduce((a,x,i)=>p>=x[1]?i:a,0);
+// название, доля от максимума, цвет, описание
+const PLACES0=[['Двор новичка',0,'#8a8f99','Здесь всё начинается'],['Школьный турник',.06,'#cd8b52','Первые уверенные подходы'],['Парк воркаута',.13,'#4ade80','Тренировки входят в привычку'],['Подвальная качалка',.21,'#5fd8ff','Железо тебя уже знает'],['Спортзал чемпионов',.30,'#6f8bff','Техника и характер'],['Горный лагерь',.40,'#c38bff','Выносливость на высоте'],['Тренировочная база',.50,'#ff9d4d','Здесь растят профи'],['Арена мастеров',.60,'#ff4f73','Сюда доходят немногие'],['Зал славы',.70,'#ffd34d','Тебя узнают в лицо'],['Олимп атлетов',.80,'#a8f0dc','Почти небожитель'],['Храм силы',.88,'#e07bff','Только единицы'],['Вершина легенд',.95,'#f5c542','Ты легенда']];
+// очки: ступень ранга в каждом упражнении (Камень 0 … Мастер 6, Олимпия 7). Максимум = 7 на упражнение.
+// Чем больше упражнений, тем больше очков нужно на каждую локацию.
+const points=()=>S.ex.reduce((a,e)=>{const s=status(live(e));return a+s.i+(s.n?1:0)},0);
+const mapMax=()=>Math.max(1,S.ex.length)*7;
+const PLACES=new Proxy([],{get(t,k){const L=PLACES0.map((x,i)=>{let n=i?Math.ceil(x[1]*mapMax()):0;return n});for(let i=1;i<L.length;i++)if(L[i]<=L[i-1])L[i]=L[i-1]+1;
+  const arr=PLACES0.map((x,i)=>[x[0],L[i],x[2],x[3]]);const v=arr[k];return typeof v==='function'?v.bind(arr):v}});
+const placeAt=p=>{let r=0;for(let i=0;i<PLACES0.length;i++)if(p>=PLACES[i][1])r=i;return r};
 function mapTick(){
-  const at=placeAt(points()),got=Math.floor(Number(S.mapGot)||0);
+  const at=placeAt(points());
+  if(S.mapGot2===undefined){S.mapGot2=at;S.t=Date.now();keep();return}
+  const got=Math.floor(Number(S.mapGot2)||0);
   if(at<=got)return;
-  game().daily+=30*(at-got);S.mapGot=at;news.push('Новая локация: '+PLACES[at][0]+', +'+30*(at-got)+' $');
+  let sum=0;for(let k=got+1;k<=at;k++)sum+=30+10*k;
+  game().daily+=sum;S.mapGot2=at;news.push('Новая локация: '+PLACES[at][0]+', +'+sum+' $');
   S.t=Date.now();keep();push();
 }
 function mapCard(){
@@ -1144,7 +1152,7 @@ function mapCard(){
 }
 function mapView(){
   const p=points(),at=placeAt(p);
-  return back('Карта прогресса')+`<div class="card"><div class="big">${p} очков</div><div class="dim">Очко даётся за каждую ступень ранга в любом упражнении. Новая локация приносит 30 $.</div></div><div class="map">`
+  return back('Карта прогресса')+`<div class="card"><div class="big">${p} очков</div><div class="dim">Очко даётся за каждую ступень ранга в любом упражнении (максимум 7 за упражнение). Чем больше у тебя упражнений, тем больше очков нужно на каждую локацию. Новая локация приносит от 30 $.</div></div><div class="map">`
   +PLACES.map((x,i)=>`<div class="place ${i<=at?'open':''} ${i===at?'here':''}" style="--c:${x[2]}"><div class="orb">${ic(i<=at?(i===PLACES.length-1?'trophy':i===at?'user':'flag'):'lock',28)}</div><div class="card"><h3>${x[0]}</h3><div class="dim">${i<=at?x[3]:'Нужно очков: '+x[1]}</div>${i===at?'<b style="color:var(--c)">Ты здесь</b>':''}</div></div>`).reverse().join('')+'</div>';
 }
 
@@ -1758,33 +1766,55 @@ function treeView(){
   }).join('');
 }
 // лиги
-const LEAGUES=['Бронзовая','Серебряная','Золотая','Платиновая','Алмазная','Легендарная'],LCOL=['#d8925a','#cfd6df','#f5c542','#a8f0dc','#5fd8ff','#ff4f73'],LSTAY=[0,40,70,100,140,180],LUP=[60,100,150,200,260,1e9];
-function monthPts(key){
-  let pts=0;const days=new Set();
-  S.ex.forEach(e=>e.history.forEach(h=>{if(h.old)return;const d=toDate(h.d);if(iso(d).slice(0,7)===key){pts+=10;days.add(h.d)}}));
-  return pts+days.size*15;
+const LEAGUES=['Деревянная','Железная','Бронзовая','Серебряная','Золотая','Платиновая','Изумрудная','Рубиновая','Алмазная','Титановая','Мастерская','Легендарная'],
+LCOL=['#a67c52','#8a8f99','#d8925a','#cfd6df','#f5c542','#a8f0dc','#4ade80','#ff5d73','#5fd8ff','#9aa7ff','#ff4f73','#ffd34d'],
+LUP=[40,55,75,100,130,165,205,250,300,360,430,1e9],LSTAY=LUP.map((u,i)=>i?Math.round((LUP[i-1]>1e8?u:u)*.3):0);LSTAY[11]=130;
+const LN=LEAGUES.length-1;
+const mondayOf=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
+const wkey=d=>iso(mondayOf(d));
+const keyDate=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+// очки недели: 10 за результат (не больше 6 в день) и 15 за день с тренировкой
+function weekPts(key){
+  const from=keyDate(key),to=new Date(from);to.setDate(to.getDate()+7);const per={};
+  S.ex.forEach(e=>e.history.forEach(h=>{if(h.old)return;const d=toDate(h.d);if(d>=from&&d<to)per[h.d]=(per[h.d]||0)+1}));
+  return Object.values(per).reduce((a,c)=>a+Math.min(c,6)*10+15,0);
 }
+const lgReward=i=>60+i*20;
 function leagueTick(){
-  const key=iso(day0(0)).slice(0,7),L=S.lg=S.lg&&typeof S.lg==='object'?S.lg:{idx:0,key};
-  L.idx=Math.max(0,Math.min(5,Number(L.idx)||0));
-  if(L.key===key)return;
-  const pts=monthPts(L.key),g=game();
-  if(pts>=LUP[L.idx]){L.idx++;g.daily+=100;news.push('🏆 Повышение! Теперь лига: '+LEAGUES[L.idx]+' +100 $')}
-  else if(pts<LSTAY[L.idx]&&L.idx>0){L.idx--;news.push('Понижение лиги: '+LEAGUES[L.idx])}
-  else news.push('Лига удержана: '+LEAGUES[L.idx]);
-  L.key=key;S.t=Date.now();keep();push();
+  const key=wkey(new Date()),g=game();
+  let L=S.lg;
+  if(!L||typeof L!=='object')L=S.lg={idx:0,key,sp:0,v:2};
+  if(L.v!==2){ // перенос старых 6 лиг на новую шкалу
+    const map=[2,3,4,5,8,11];L.idx=map[Math.max(0,Math.min(5,Number(L.idx)||0))];L.key=key;L.sp=0;L.v=2;
+  }
+  L.idx=Math.max(0,Math.min(LN,Number(L.idx)||0));L.sp=Number(L.sp)||0;
+  let ch=false;
+  // итоги прошедших недель: меньше минимума — понижение на ранг
+  let guard=0;
+  while(L.key<key&&guard++<12){
+    const eff=weekPts(L.key)-L.sp;
+    if(eff<LSTAY[L.idx]&&L.idx>0){L.idx--;news.push('🔽 Лига понижена: '+LEAGUES[L.idx]+' (за неделю мало очков)')}
+    else if(L.idx===0&&eff<=0){}
+    else news.push('Лига удержана: '+LEAGUES[L.idx]);
+    const d=keyDate(L.key);d.setDate(d.getDate()+7);L.key=iso(d);L.sp=0;ch=true;
+  }
+  L.key=key;
+  // повышение сразу, как набрал нужное
+  const pts=weekPts(key);
+  while(L.idx<LN&&pts-L.sp>=LUP[L.idx]){L.sp+=LUP[L.idx];g.daily+=lgReward(L.idx);L.idx++;news.push('🏆 Повышение! Лига: '+LEAGUES[L.idx]+' +'+lgReward(L.idx-1)+' $');ch=true}
+  if(ch){S.t=Date.now();keep();push()}
 }
 function leagueCard(){
   const L=S.lg;if(!L)return '';
-  const pts=monthPts(iso(day0(0)).slice(0,7)),i=L.idx;
-  return `<div class="card tap" onclick="location.hash='league'"><div class="flex"><div style="font-size:30px;color:${LCOL[i]}">🏆</div><div class="grow"><h3 style="color:${LCOL[i]}">${LEAGUES[i]} лига</h3><div class="dim">Очки месяца: ${pts}${i<5?' · до повышения '+Math.max(0,LUP[i]-pts):''}</div>${bar(i<5?Math.min(100,pts/LUP[i]*100):100,LCOL[i])}</div></div></div>`;
+  const i=L.idx,pts=weekPts(wkey(new Date()))-(L.sp||0);
+  return `<div class="card tap" onclick="location.hash='league'"><div class="flex"><div style="font-size:30px;color:${LCOL[i]}">🏆</div><div class="grow"><h3 style="color:${LCOL[i]}">${LEAGUES[i]} лига</h3><div class="dim">Очки недели: ${pts}${i<LN?' · до повышения '+Math.max(0,LUP[i]-pts):''}</div>${bar(i<LN?Math.min(100,pts/LUP[i]*100):100,LCOL[i])}</div></div></div>`;
 }
 function leagueView(){
-  const L=S.lg||{idx:0},i=L.idx,pts=monthPts(iso(day0(0)).slice(0,7)),end=day0(1);while(end.getDate()!==1)end.setDate(end.getDate()+1);
+  const L=S.lg||{idx:0,sp:0},i=L.idx,pts=weekPts(wkey(new Date()))-(L.sp||0),end=mondayOf(new Date());end.setDate(end.getDate()+7);
   const left=Math.round((end-day0(0))/864e5);
-  return back('Лиги')+`<div class="card" style="text-align:center"><div style="font-size:60px;color:${LCOL[i]}">🏆</div><h2 style="color:${LCOL[i]}">${LEAGUES[i]} лига</h2><div>Очки месяца: <b>${pts}</b></div><div class="dim">До конца месяца: ${left} дн.</div></div>
-  <div class="card"><h2>Правила</h2><div class="dim">Очки: 10 за результат и 15 за день с тренировкой. В конце месяца:</div><div class="step"><span>🔼 Повышение (+100 $)</span><b>${i<5?LUP[i]+' очков':'—'}</b></div><div class="step"><span>🟰 Удержание</span><b>${LSTAY[i]} очков</b></div><div class="step"><span>🔽 Меньше — понижение</span><b>${i?'':'нет'}</b></div></div>
-  <div class="card"><h2>Все лиги</h2>${LEAGUES.map((n,j)=>`<div class="step" style="border-color:${LCOL[j]};${j===i?'outline:2px solid #fff':''}"><span>${j<i?'✅':j===i?'📍':'🔒'} ${n}</span><b class="dim">удержать ${LSTAY[j]}</b></div>`).join('')}</div>`;
+  return back('Лиги')+`<div class="card" style="text-align:center"><div style="font-size:60px;color:${LCOL[i]}">🏆</div><h2 style="color:${LCOL[i]}">${LEAGUES[i]} лига</h2><div>Очки недели: <b>${pts}</b></div>${i<LN?bar(Math.min(100,pts/LUP[i]*100),LCOL[i]):''}<div class="dim">${i<LN?'До повышения: '+Math.max(0,LUP[i]-pts)+' · ':''}до конца недели: ${left} дн.</div></div>
+  <div class="card"><h2>Правила</h2><div class="dim">Очки: 10 за результат (не больше 6 в день) и 15 за день с тренировкой. Неделя с понедельника по воскресенье.</div><div class="step"><span>🔼 Повышение сразу, как набрал (+${lgReward(i)} $)</span><b>${i<LN?LUP[i]+' очков':'—'}</b></div><div class="step"><span>🟰 Чтобы удержаться по итогам недели</span><b>${i?LSTAY[i]+' очков':'не падаешь'}</b></div><div class="step"><span>🔽 Меньше — понижение на ранг</span><b>${i?'':'нет'}</b></div><div class="dim" style="margin-top:6px">После повышения очки идут заново: следующая лига набирается с нуля.</div></div>
+  <div class="card"><h2>Все лиги</h2>${LEAGUES.map((n,j)=>`<div class="step" style="border-color:${LCOL[j]};${j===i?'outline:2px solid #fff':''}"><span>${j<i?'✅':j===i?'📍':'🔒'} ${n}</span><b class="dim">${j<LN?'до повышения '+LUP[j]:'вершина'}</b></div>`).join('')}</div>`;
 }
 
 // ---------- 4.2: большой сезон, редкость, витрина, темы, живой профиль ----------
@@ -1960,7 +1990,7 @@ function reportText(ds){
   if(ex)L.push(`Итого: упражнений ${ex}, подходов ${sets}`);
   if(recs.length)L.push('🏅 Новые рекорды: '+recs.join('; '));
   const p=pstr();if(p.n)L.push(`🔥 Серия по плану: ${p.n} дн.`);
-  if(S.lg)L.push(`🏆 Лига: ${LEAGUES[S.lg.idx]}`);
+  if(S.lg)L.push(`🏆 Лига: ${LEAGUES[Math.min(LN,S.lg.idx)]}`);
   const n=about().name;if(n)L.push('— '+n);
   return L.join('\n');
 }
