@@ -117,7 +117,7 @@ function fixApp(){
 window.onerror=function(m,src,line){lastError=m+' (строка '+line+')';if(!document.getElementById('app')||!document.getElementById('app').innerHTML)setTimeout(function(){rescue()},0)};
 setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.trim())rescue()},3500);
 </script>
-<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">5.6</small><div class="load"><i></i></div></div>
+<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">6.0</small><div class="load"><i></i></div></div>
 <div id="rest" onclick="stopRest()"></div><div id="fx"></div><div id="app"></div><nav id="nav"></nav><div id="toast"></div>
 <script>
 stage='код загружен';
@@ -300,8 +300,9 @@ function claim(){
   if(d.done)return toast('Сегодняшний приз уже получен');
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
-const LOGTYPE={'5.6':'Среднее обновление','5.5':'Среднее обновление','5.4':'Маленькое обновление','5.3':'Большое обновление','5.2':'Среднее обновление','5.1':'Большое обновление','5.0':'Большое обновление','4.5':'Маленькое обновление','4.4':'Среднее обновление','4.3':'Среднее обновление','4.21':'Маленькое обновление','4.2':'Большое обновление','4.1':'Большое обновление','4.0':'Большое обновление','3.8':'Большое обновление','3.71':'Маленькое обновление','3.7':'Среднее обновление','3.6':'Среднее обновление','3.5':'Среднее обновление','3.4':'Среднее обновление','3.3':'Среднее обновление','3.2':'Большое обновление','3.21':'Маленькое обновление','3.1':'Среднее обновление','3.03':'Багфикс','3.02':'Багфикс','3.01':'Багфикс','3.0':'Большое обновление'};
+const LOGTYPE={'6.0':'Большое обновление','5.6':'Среднее обновление','5.5':'Среднее обновление','5.4':'Маленькое обновление','5.3':'Большое обновление','5.2':'Среднее обновление','5.1':'Большое обновление','5.0':'Большое обновление','4.5':'Маленькое обновление','4.4':'Среднее обновление','4.3':'Среднее обновление','4.21':'Маленькое обновление','4.2':'Большое обновление','4.1':'Большое обновление','4.0':'Большое обновление','3.8':'Большое обновление','3.71':'Маленькое обновление','3.7':'Среднее обновление','3.6':'Среднее обновление','3.5':'Среднее обновление','3.4':'Среднее обновление','3.3':'Среднее обновление','3.2':'Большое обновление','3.21':'Маленькое обновление','3.1':'Среднее обновление','3.03':'Багфикс','3.02':'Багфикс','3.01':'Багфикс','3.0':'Большое обновление'};
 const LOG=[
+  ['6.0','22.12.2026',['Новый раздел «Мир» (меню → Мир): шесть разделов, у каждого своя валюта, свои ранги и свой магазин','🎓 Навыки: любые навыки с нормой «Мастер», ранги от Камня до Олимпии, валюта 💡 Идеи','🌱 Привычки: отметки за 7 дней, серии, ранг по самой длинной серии, валюта 🌱 Ростки','💰 Бюджет: доходы и расходы, итоги месяца, цель накоплений, валюта 🪙 Монеты','🍎 Питание: калории и белок, дни «в цель», валюта 🍎 Яблоки','🎮 Игры: память, реакция, счёт за 30 секунд, рекорды и ранги, валюта 🎮 Фишки','📚 Коллекция: фильмы, книги, игры с оценкой 1–10 и рангами, валюта ⭐ Звёзды','В каждом разделе магазин титулов и цветов за свою валюту']],
   ['5.6','22.12.2026',['Прогноз рангов: когда достигнешь следующего ранга по твоему темпу (в упражнении и общий список в меню)','Быстрая запись: кнопка «+» на экране, выбрал упражнение, вписал результат, готово','Проверка на ошибки по всем страницам']],
   ['5.5','22.12.2026',['Лиги: теперь 12 штук (от Деревянной до Легендарной), считаются по неделям','Повышение сразу, как набрал нужные очки; нужное количество растёт с каждой лигой','Если за неделю набрал меньше минимума — понижение на лигу ниже','Карта: 12 локаций вместо 8, очков нужно намного больше','Чем больше у тебя упражнений, тем больше очков нужно на каждую локацию','Награды за новые локации выросли']],
   ['5.4','22.12.2026',['Новая категория магазина «Картинки»: вместо цифры в медали — картинка','8 наборов: Эволюция животных, Оружие, Огонь и энергия, Космос, Сокровища, Мифические существа, Сила, Кристаллы (рисованные)','Работают с любым дизайном медали']],
@@ -1584,7 +1585,7 @@ function medal(i,n,size,dsg,pic){
 }
 
 // ---------- 4.0: меню, настраиваемая главная, путь рангов, журнал, режим тренировки ----------
-const MENU=[['schedule','flag','Расписание'],['workout','flag','Тренировка дня'],['journal','plan','Журнал дня'],['dayreport','plan','Отчёт дня текстом'],['paths','trophy','Мой путь рангов'],['forecast','chart','Прогноз рангов'],['stats','chart','Аналитика'],['radar','chart','Радар силы'],['fame','trophy','Стена славы'],['report','chart','Отчёт недели'],['week','chart','Итоги 7 дней'],['month','film','Итоги месяца'],['map','map','Карта'],['plan','plan','План'],['book','book','Книга упражнений'],['calendar','calendar','Календарь'],['weight','scale','Вес'],['warm','flag','Разминка'],['timer','grid','Таймер'],['other','grid','Призы и задания'],['about','user','Обо мне (имя, дата рождения)'],['league','trophy','Лиги'],['showcase','trophy','Витрина'],['tree','map','Древо навыков'],['homecfg','grid','Настроить главную'],['log','book','Changelog']];
+const MENU=[['world','compass','Мир: 6 разделов'],['schedule','flag','Расписание'],['workout','flag','Тренировка дня'],['journal','plan','Журнал дня'],['dayreport','plan','Отчёт дня текстом'],['paths','trophy','Мой путь рангов'],['forecast','chart','Прогноз рангов'],['stats','chart','Аналитика'],['radar','chart','Радар силы'],['fame','trophy','Стена славы'],['report','chart','Отчёт недели'],['week','chart','Итоги 7 дней'],['month','film','Итоги месяца'],['map','map','Карта'],['plan','plan','План'],['book','book','Книга упражнений'],['calendar','calendar','Календарь'],['weight','scale','Вес'],['warm','flag','Разминка'],['timer','grid','Таймер'],['other','grid','Призы и задания'],['about','user','Обо мне (имя, дата рождения)'],['league','trophy','Лиги'],['showcase','trophy','Витрина'],['tree','map','Древо навыков'],['homecfg','grid','Настроить главную'],['log','book','Changelog']];
 // выдвижное меню
 (()=>{
   const st=document.createElement('style');
@@ -2027,7 +2028,7 @@ const HUBS={train:['schedule','workout','warm','timer','paths'],an:['stats','for
 const HUBN={forecast:'Прогноз',schedule:'Расписание',workout:'Тренировка',warm:'Разминка',timer:'Таймер',paths:'Пути',stats:'Обзор',radar:'Радар',report:'Неделя',week:'7 дней',month:'Месяц',journal:'Журнал',dayreport:'Отчёт',fame:'Стена славы',league:'Лиги',tree:'Древо',showcase:'Витрина',book:'Книга'};
 const hubOf=p=>Object.keys(HUBS).find(k=>HUBS[k].includes(p));
 const hubBar=p=>{const h=hubOf(p);return h?`<div class="hub">${HUBS[h].map(x=>`<a href="#${x}" class="${x===p?'on':''}">${HUBN[x]}</a>`).join('')}</div>`:''};
-const MENU2=[['Тренировка',[['schedule','flag','Тренировка и расписание'],['plan','plan','План на сегодня'],['calendar','calendar','Календарь'],['weight','scale','Вес']]],['Прогресс',[['forecast','chart','Прогноз рангов'],['stats','chart','Аналитика и отчёты'],['league','trophy','Награды, лиги, книга'],['map','map','Карта'],['other','grid','Призы и задания']]],['Настройки',[['homecfg','grid','Настроить главную'],['menucfg','grid','Настроить меню'],['about','user','Обо мне'],['log','book','Changelog']]]];
+const MENU2=[['Мир',[['world','compass','Мир: все разделы'],['wskill','chart','🎓 Навыки'],['whabit','flag','🌱 Привычки'],['wmoney','cart','💰 Бюджет'],['wfood','plan','🍎 Питание'],['wgame','bolt','🎮 Игры'],['wcoll','book','📚 Коллекция']]],['Тренировка',[['schedule','flag','Тренировка и расписание'],['plan','plan','План на сегодня'],['calendar','calendar','Календарь'],['weight','scale','Вес']]],['Прогресс',[['forecast','chart','Прогноз рангов'],['stats','chart','Аналитика и отчёты'],['league','trophy','Награды, лиги, книга'],['map','map','Карта'],['other','grid','Призы и задания']]],['Настройки',[['homecfg','grid','Настроить главную'],['menucfg','grid','Настроить меню'],['about','user','Обо мне'],['log','book','Changelog']]]];
 function openDrawer(){
   const cur=location.hash.slice(1).split('-')[0]||'home',hub=hubOf(cur);
   $('dpn').innerHTML=`<h2 style="margin:4px 0 0">Меню</h2>`+MENU2.map(([g,items])=>`<h3>${g}</h3>`+items.map(m=>{const on=cur===m[0]||(hub&&hubOf(m[0])===hub);return `<a href="#${m[0]}" onclick="closeDrawer()" style="${on?'color:#8fa6ff;font-weight:700':''}"><span>${ic(m[1],22)}</span>${m[2]}</a>`}).join('')).join('');
@@ -2035,10 +2036,10 @@ function openDrawer(){
 }
 
 // ---------- 5.1: настраиваемое меню и оформления меню ----------
-const MPOOL=[['home','Главная','home'],['records','Рекорды','trophy'],['pass','Пропуск','pass'],['shop','Магазин','cart'],['profile','Профиль','user'],['schedule','Тренировка','flag'],['workout','Старт','flag'],['stats','Аналитика','chart'],['league','Награды','trophy'],['journal','Журнал','plan'],['book','Книга','book'],['weight','Вес','scale'],['calendar','Календарь','calendar'],['map','Карта','map'],['menu','Меню','grid']];
+const MPOOL=[['home','Главная','home'],['world','Мир','compass'],['records','Рекорды','trophy'],['pass','Пропуск','pass'],['shop','Магазин','cart'],['profile','Профиль','user'],['schedule','Тренировка','flag'],['workout','Старт','flag'],['stats','Аналитика','chart'],['league','Награды','trophy'],['journal','Журнал','plan'],['book','Книга','book'],['weight','Вес','scale'],['calendar','Календарь','calendar'],['map','Карта','map'],['menu','Меню','grid']];
 const MDEF=['home','records','pass','shop','profile'];
 const MSKINS=[['Стандартное',null],['Неон','#080614','#00f0ff','#00f0ff','0 0 18px #00f0ff55'],['Золото','#1c1606','#f5c542','#f5c542','0 0 16px #f5c54244'],['Закат','linear-gradient(90deg,#3a1226,#4a1d2e)','#ff7a3d','#ffb36b','0 0 16px #ff7a3d44'],['Лёд','#0a2233','#3ac8ff','#7ad8ff','0 0 16px #3ac8ff44'],['Изумруд','#07241a','#1fbf75','#4ade80','0 0 16px #1fbf7544'],['Сакура','#2a0f26','#ff6fb0','#ff9ad0','0 0 16px #ff6fb044'],['Радуга','#12121c','#8a5bff','#ffffff','0 0 16px #8a5bff66']];
-const EMO={home:'🏠',records:'🏆',pass:'🎟️',shop:'🛒',profile:'👤',schedule:'📅',workout:'▶️',stats:'📊',league:'🏅',journal:'📓',book:'📖',weight:'⚖️',calendar:'🗓️',map:'🗺️',menu:'☰'};
+const EMO={world:'🌍',home:'🏠',records:'🏆',pass:'🎟️',shop:'🛒',profile:'👤',schedule:'📅',workout:'▶️',stats:'📊',league:'🏅',journal:'📓',book:'📖',weight:'⚖️',calendar:'🗓️',map:'🗺️',menu:'☰'};
 const MSTYLES=[['glass','Стекло'],['solid','Плотное'],['minimal','Минимализм'],['capsule','Капсула'],['classic','Как в первых версиях'],['brutal','Брутализм'],['outline','Контур'],['gradient','Градиент'],['paper','Бумага'],['carbon','Карбон'],['retro','Ретро-терминал']];
 const MSHAPES=[['none','Без формы'],['rounded','Скруглённые'],['pill','Пилюли'],['round','Круги'],['square','Квадраты'],['hex','Шестигранники']];
 const MLAYOUTS=[['stretch','Во всю ширину'],['center','Компактно по центру'],['spread','Раздельные кнопки'],['fab','Большая кнопка по центру']];
@@ -2219,6 +2220,245 @@ function fabSync(){
   const pos=(S.menu&&S.menu.pos)||'bottom';
   f.style.cssText='position:fixed;z-index:15;width:54px;height:54px;border-radius:50%;border:0;font-size:32px;line-height:1;font-weight:700;color:#fff;background:linear-gradient(135deg,#4b6bfb,#8f6bff);box-shadow:0 6px 18px #0008;padding:0;display:'+(show?'block':'none')+';'+(pos==='right'?'left:14px;bottom:24px':pos==='left'||pos==='top'?'right:14px;bottom:24px':pos==='hide'?'right:14px;bottom:24px':'right:14px;bottom:96px');
 }
+
+
+// ---------- 6.0: Мир — шесть разделов, у каждого своя валюта и свой магазин ----------
+// id, название, иконка, значок валюты, название валюты, цвет, товары [титул, цена, цвет]
+const WSEC=[
+['skill','Навыки','🎓','💡','Идеи','#6f8bff',[['Ученик',0,'#6f8bff'],['Практик',60,'#4ade80'],['Эксперт',150,'#f5c542'],['Профессор',300,'#c38bff'],['Гуру',600,'#ff4f73'],['Легенда знаний',1200,'#ffd34d']]],
+['hab','Привычки','🌱','🌱','Ростки','#4ade80',[['Росток',0,'#4ade80'],['Куст',50,'#8ef0a0'],['Дерево',120,'#2fbf71'],['Сад',250,'#5fd8ff'],['Роща',500,'#c38bff'],['Вечный лес',1000,'#ffd34d']]],
+['mon','Бюджет','💰','🪙','Монеты','#f5c542',[['Копилка',0,'#f5c542'],['Кошелёк',80,'#ff9d4d'],['Сейф',180,'#cfd6df'],['Банкир',350,'#4ade80'],['Магнат',700,'#c38bff'],['Король монет',1400,'#ffd34d']]],
+['food','Питание','🍎','🍎','Яблоки','#ff6b6b',[['Новичок кухни',0,'#ff6b6b'],['Гурман',60,'#ff9d4d'],['Шеф',140,'#f5c542'],['Диетолог',280,'#4ade80'],['Мастер вкуса',560,'#5fd8ff'],['Бог баланса',1100,'#ffd34d']]],
+['game','Игры','🎮','🎮','Фишки','#8f6bff',[['Новичок',0,'#8f6bff'],['Игрок',70,'#4b6bfb'],['Про',160,'#5fd8ff'],['Киберспортсмен',320,'#ff4f73'],['Чемпион',640,'#f5c542'],['Легенда аркады',1300,'#ffd34d']]],
+['coll','Коллекция','📚','⭐','Звёзды','#ff7ab8',[['Зритель',0,'#ff7ab8'],['Коллекционер',70,'#c38bff'],['Критик',160,'#5fd8ff'],['Хранитель',320,'#4ade80'],['Куратор',640,'#f5c542'],['Музей',1300,'#ffd34d']]]
+];
+const wsec=id=>WSEC.find(x=>x[0]===id)||WSEC[0];
+const wst=()=>{
+  if(!S.w||typeof S.w!=='object')S.w={};const w=S.w;
+  ['cur','own','use'].forEach(k=>{if(!w[k]||typeof w[k]!=='object')w[k]={}});
+  ['skill','hab','col'].forEach(k=>{if(!Array.isArray(w[k]))w[k]=[]});
+  if(!w.mon||typeof w.mon!=='object')w.mon={goal:1000,e:[],pd:{}};
+  if(!Array.isArray(w.mon.e))w.mon.e=[];if(!w.mon.pd)w.mon.pd={};if(!(w.mon.goal>0))w.mon.goal=1000;
+  if(!w.food||typeof w.food!=='object')w.food={kcal:2500,prot:120,e:[],aw:{},pd:{}};
+  if(!Array.isArray(w.food.e))w.food.e=[];if(!w.food.aw)w.food.aw={};if(!w.food.pd)w.food.pd={};
+  if(!(w.food.kcal>0))w.food.kcal=2500;if(!(w.food.prot>0))w.food.prot=120;
+  if(!w.game||typeof w.game!=='object')w.game={mem:0,rea:0,mat:0};
+  return w;
+};
+const wgain=(id,n)=>{const w=wst();w.cur[id]=(w.cur[id]||0)+n};
+const wuse=id=>{const w=wst(),sec=wsec(id),j=Number(w.use[id])||0;return sec[6][j]?j:0};
+const wacc=id=>wsec(id)[6][wuse(id)][2];
+const wtitle=id=>wsec(id)[6][wuse(id)][0];
+function wrank(v,max){
+  v=Number(v)||0;let i=0;for(let k=1;k<7;k++)if(v>=max*RANKS[k][2])i=k;
+  const n=(i===6&&v>=max*1.25)?1:0,to=n?null:i<6?max*RANKS[i+1][2]:max*1.25,from=i?max*RANKS[i][2]:0;
+  return{i,n,name:n?'Олимпия':RANKS[i][0],color:n?OLY:RANKS[i][1],to,pct:n?100:Math.max(0,Math.min(100,(v-from)/((to-from)||1)*100)),next:n?'':(i<6?RANKS[i+1][0]:'Олимпия')};
+}
+const wscore=r=>r.i+r.n;
+const wBack=()=>`<button class="sec" onclick="location.hash='world'">← Мир</button>`;
+function wHead(id,r,line){
+  const sec=wsec(id),w=wst(),acc=wacc(id);
+  return `<div class="card" style="border-color:${acc}"><div class="flex"><div>${medal(r.i,r.n,72)}</div><div class="grow"><h2 style="margin:0;color:${acc}">${sec[2]} ${sec[1]}</h2><div class="dim">${esc(wtitle(id))} · ${r.name}</div><div style="font-weight:800">${sec[3]} ${w.cur[id]||0} ${sec[4]}</div></div></div>${bar(r.pct,acc)}<div class="dim">${line}</div><button class="sec" onclick="location.hash='wshop-${id}'">🛒 Магазин раздела</button></div>`;
+}
+function wShopView(id){
+  const sec=wsec(id),w=wst();if(!Array.isArray(w.own[id]))w.own[id]=[0];
+  const bal=w.cur[id]||0,use=wuse(id);
+  return `<button class="sec" onclick="location.hash='${{skill:'wskill',hab:'whabit',mon:'wmoney',food:'wfood',game:'wgame',coll:'wcoll'}[id]}'">← ${sec[1]}</button><h1 style="margin-top:14px">${sec[2]} Магазин: ${sec[1]}</h1><div class="card"><div class="dim">Здесь платят только валютой этого раздела: ${sec[3]} ${sec[4]}. Её можно заработать только в разделе «${sec[1]}».</div><div class="big">${sec[3]} ${bal}</div></div>`+
+  sec[6].map((it,j)=>{const own=w.own[id].includes(j);return `<div class="card" style="border-color:${j===use?it[2]:'#333a52'}"><div class="flex"><div class="grow"><h3 style="margin:0;color:${it[2]}">${it[0]}</h3><div class="dim">Титул и цвет раздела</div></div>${j===use?'<b>✓ Надето</b>':own?`<button class="sec" style="width:auto" onclick="wBuy('${id}',${j})">Надеть</button>`:`<button style="width:auto" onclick="wBuy('${id}',${j})">${sec[3]} ${it[1]}</button>`}</div></div>`}).join('');
+}
+function wBuy(id,j){
+  const sec=wsec(id),w=wst(),it=sec[6][j];if(!it)return;if(!Array.isArray(w.own[id]))w.own[id]=[0];
+  if(!w.own[id].includes(j)){
+    if((w.cur[id]||0)<it[1])return toast('Не хватает: нужно '+it[1]+' '+sec[4]);
+    w.cur[id]-=it[1];w.own[id].push(j);toast('Куплено: '+it[0]);
+  }
+  w.use[id]=j;save();render();
+}
+function worldView(){
+  const rs={skill:wSkillRank(),hab:wHabRank(),mon:wMonRank(),food:wFoodRank(),game:wGameRank(),coll:wCollRank()},w=wst(),pg={skill:'wskill',hab:'whabit',mon:'wmoney',food:'wfood',game:'wgame',coll:'wcoll'};
+  return back('Мир')+`<div class="dim" style="margin-bottom:8px">Шесть разделов. У каждого своя валюта, свои ранги и свой магазин.</div>`+WSEC.map(s=>{const r=rs[s[0]];return `<div class="card tap" style="border-color:${wacc(s[0])}" onclick="location.hash='${pg[s[0]]}'"><div class="flex"><div>${medal(r.i,r.n,56)}</div><div class="grow"><h3 style="margin:0;color:${wacc(s[0])}">${s[2]} ${s[1]}</h3><div class="dim">${r.name} · ${esc(wtitle(s[0]))}</div></div><b>${s[3]} ${w.cur[s[0]]||0}</b></div></div>`}).join('');
+}
+
+// ---- 1. Навыки ----
+function skillRec(k){return k.h.reduce((m,x)=>Math.max(m,Number(x.v)||0),0)}
+function wSkillRank(){const w=wst();return wrank(w.skill.reduce((a,k)=>a+wscore(wrank(skillRec(k),k.max)),0),Math.max(1,w.skill.length)*7*.5)}
+function wskillView(){
+  const w=wst(),r=wSkillRank();
+  return wBack()+wHead('skill',r,'Ранг раздела растёт от рангов твоих навыков. +5 за результат, +20 за новый ранг навыка.')+
+  w.skill.map((k,j)=>{const kr=wrank(skillRec(k),k.max);return `<div class="card"><div class="flex"><div>${medal(kr.i,kr.n,48)}</div><div class="grow"><h3 style="margin:0">${esc(k.name)}</h3><div class="dim">${kr.name} · рекорд ${fmt(skillRec(k))} ${esc(k.u)}${kr.n?'':' → '+fmt(kr.to)}</div></div><button class="sec" style="width:auto" onclick="wsDel(${j})">✕</button></div>${bar(kr.pct,kr.color)}<div class="row"><input id="wsv${j}" inputmode="decimal" placeholder="${esc(k.u)}"><button style="width:auto" onclick="wsRes(${j})">Записать</button></div></div>`}).join('')+
+  `<div class="card"><h2>Новый навык</h2><label>Название<input id="wsn" maxlength="30" placeholder="Например: Английские слова"></label><label>Единица<input id="wsu" maxlength="12" placeholder="слов, страниц, баллов"></label><label>Норма «Мастер»<input id="wsm" inputmode="decimal" placeholder="Например: 1000"></label><button onclick="wsAdd()">Добавить навык</button></div>`;
+}
+function wsAdd(){
+  const w=wst(),n=$('wsn').value.trim().slice(0,30),u=($('wsu').value.trim()||'очков').slice(0,12),m=num($('wsm').value);
+  if(!n)return toast('Впиши название');if(!(m>0&&m<1e7))return toast('Впиши норму «Мастер»');
+  w.skill.push({name:n,u,max:m,h:[]});save();render();
+}
+function wsRes(j){
+  const w=wst(),k=w.skill[j],v=num($('wsv'+j).value);if(!k)return;
+  if(!(v>=0&&v<1e7))return toast('Впиши число');
+  const a=wrank(skillRec(k),k.max);k.h.push({d:today(),v});const b=wrank(skillRec(k),k.max);
+  let g=5;if(wscore(b)>wscore(a))g+=20;wgain('skill',g);save();render();
+  toast((wscore(b)>wscore(a)?'🎉 Новый ранг: '+b.name:'Записано')+' · +'+g+' 💡');
+}
+function wsDel(j){if(sure('ws'+j,'Нажми ещё раз, чтобы удалить навык')){wst().skill.splice(j,1);save();render()}}
+
+// ---- 2. Привычки ----
+const wDayStr=off=>{const d=new Date();d.setDate(d.getDate()+off);return d.toLocaleDateString('ru-RU')};
+function habStreak(h){let n=0,o=h.d[wDayStr(0)]?0:-1;while(h.d[wDayStr(o)]){n++;o--}return n}
+function wHabRank(){const w=wst();return wrank(w.hab.reduce((m,h)=>Math.max(m,Number(h.best)||0),0),66)}
+function whabitView(){
+  const w=wst(),r=wHabRank();
+  return wBack()+wHead('hab',r,'Ранг растёт от самой длинной серии подряд: «Мастер» — 66 дней. +3 за каждую отметку.')+
+  w.hab.map((h,j)=>`<div class="card"><div class="flex"><div class="grow"><h3 style="margin:0">${esc(h.n)}</h3><div class="dim">🔥 Серия: ${habStreak(h)} · рекорд ${Number(h.best)||0}</div></div><button class="sec" style="width:auto" onclick="whDel(${j})">✕</button></div><div style="display:flex;gap:6px;margin-top:10px">${[-6,-5,-4,-3,-2,-1,0].map(o=>{const on=!!h.d[wDayStr(o)];return `<button style="padding:10px 0;background:${on?'#2fbf71':'#2a3044'}" onclick="wh(${j},${o})"><div style="font-size:11px;opacity:.7">${new Date(Date.now()+o*864e5).toLocaleDateString('ru-RU',{weekday:'short'})}</div>${on?'✓':'·'}</button>`}).join('')}</div></div>`).join('')+
+  `<div class="card"><h2>Новая привычка</h2><input id="whn" maxlength="30" placeholder="Например: Зарядка"><div class="chips" style="margin-top:8px">${['Зарядка','Вода 2 л','Сон до 23:00','Чтение','Без сладкого','Прогулка'].map(n=>`<a href="javascript:void 0" onclick="$('whn').value='${n}'">${n}</a>`).join('')}</div><button onclick="whAdd()">Добавить</button></div>`;
+}
+function whAdd(){const w=wst(),n=$('whn').value.trim().slice(0,30);if(!n)return toast('Впиши название');w.hab.push({n,d:{},best:0,paid:{}});save();render()}
+function wh(j,o){
+  const w=wst(),h=w.hab[j];if(!h)return;const d=wDayStr(o);
+  if(h.d[d])delete h.d[d];else{h.d[d]=1;if(!h.paid)h.paid={};if(!h.paid[d]){h.paid[d]=1;wgain('hab',3)}}
+  let b=0,c=0;Object.keys(h.d).map(x=>toDate(x).getTime()).sort((x,y)=>x-y).forEach(t=>{c=h._p&&Math.round((t-h._p)/864e5)===1?c+1:1;h._p=t;b=Math.max(b,c)});delete h._p;
+  h.best=Math.max(Number(h.best)||0,b);save();render();
+}
+function whDel(j){if(sure('wh'+j,'Нажми ещё раз, чтобы удалить привычку')){wst().hab.splice(j,1);save();render()}}
+
+// ---- 3. Бюджет ----
+function monSaved(){return wst().mon.e.reduce((a,x)=>a+(x.t==='in'?1:-1)*(Number(x.a)||0),0)}
+function wMonRank(){const m=wst().mon;return wrank(Math.max(0,monSaved()),m.goal)}
+function wmoneyView(){
+  const w=wst(),m=w.mon,r=wMonRank(),mk=new Date().toLocaleDateString('ru-RU').slice(3);
+  const cur=m.e.filter(x=>String(x.d).slice(3)===mk),inc=cur.filter(x=>x.t==='in').reduce((a,x)=>a+x.a,0),out=cur.filter(x=>x.t==='out').reduce((a,x)=>a+x.a,0);
+  const cats={};cur.filter(x=>x.t==='out').forEach(x=>cats[x.c||'Другое']=(cats[x.c||'Другое']||0)+x.a);
+  return wBack()+wHead('mon',r,'Накоплено: '+fmt(monSaved())+' из цели '+fmt(m.goal)+'. Ранг растёт вместе с накоплениями. +2 за запись (до 5 в день).')+
+  `<div class="card"><h2>Этот месяц</h2><div class="step" style="border-color:#4ade80"><span>Доходы</span><b>+${fmt(inc)}</b></div><div class="step" style="border-color:#ff6b6b"><span>Расходы</span><b>−${fmt(out)}</b></div><div class="step" style="border-color:#f5c542"><span>Остаток</span><b>${fmt(inc-out)}</b></div>${Object.keys(cats).sort((a,b)=>cats[b]-cats[a]).map(c=>`<div class="dim">${esc(c)}: ${fmt(cats[c])}</div>`).join('')}</div>`+
+  `<div class="card"><h2>Новая запись</h2><input id="wma" inputmode="decimal" placeholder="Сумма"><input id="wmc" maxlength="20" placeholder="Категория"><div class="chips" style="margin-top:8px">${['Еда','Транспорт','Дом','Спорт','Развлечения','Зарплата'].map(n=>`<a href="javascript:void 0" onclick="$('wmc').value='${n}'">${n}</a>`).join('')}</div><div class="row"><button class="red" onclick="wmAdd('out')">− Расход</button><button onclick="wmAdd('in')">+ Доход</button></div></div>`+
+  `<div class="card"><h2>Цель накоплений</h2><div class="row"><input id="wmg" inputmode="decimal" value="${fmt(m.goal)}"><button class="sec" style="width:auto" onclick="wmGoal()">Сохранить</button></div></div>`+
+  `<div class="card"><h2>Последние записи</h2>${m.e.length?m.e.map((x,j)=>`<div class="flex"><span class="grow">${esc(x.d)} · ${esc(x.c||'Другое')}</span><b style="color:${x.t==='in'?'#4ade80':'#ff6b6b'}">${x.t==='in'?'+':'−'}${fmt(x.a)}</b><button class="sec" style="width:auto;margin:0 0 0 8px" onclick="wmDel(${j})">✕</button></div>`).reverse().slice(0,15).join(''):'<div class="dim">Пока пусто</div>'}</div>`;
+}
+function wmAdd(t){
+  const m=wst().mon,a=num($('wma').value);if(!(a>0&&a<1e9))return toast('Впиши сумму');
+  m.e.push({d:today(),t,a,c:($('wmc').value.trim()||'Другое').slice(0,20)});
+  const d=today();m.pd[d]=(m.pd[d]||0)+1;if(m.pd[d]<=5)wgain('mon',2);
+  const before=wscore(wrank(Math.max(0,monSaved()-(t==='in'?a:-a)),m.goal)),after=wscore(wMonRank());if(after>before){wgain('mon',30);toast('🎉 Новый ранг накоплений! +30 🪙')}
+  save();render();
+}
+function wmGoal(){const g=num($('wmg').value);if(!(g>0&&g<1e9))return toast('Впиши число');wst().mon.goal=g;save();render()}
+function wmDel(j){if(sure('wm'+j)){wst().mon.e.splice(j,1);save();render()}}
+
+// ---- 4. Питание ----
+function foodDay(d){const f=wst().food,es=f.e.filter(x=>x.d===d);return{k:es.reduce((a,x)=>a+(Number(x.k)||0),0),p:es.reduce((a,x)=>a+(Number(x.p)||0),0),es}}
+function foodOk(d){const f=wst().food,t=foodDay(d);return t.es.length>0&&t.k>=f.kcal*.9&&t.k<=f.kcal*1.1&&t.p>=f.prot*.9}
+function foodDays(){return new Set(wst().food.e.map(x=>x.d).filter(foodOk)).size}
+function wFoodRank(){return wrank(foodDays(),60)}
+function wfoodView(){
+  const f=wst().food,r=wFoodRank(),t=foodDay(today());
+  return wBack()+wHead('food',r,'Ранг растёт от дней «в цель»: калории ±10% и белок не меньше 90% нормы. «Мастер» — 60 таких дней. +15 за день в цель, +1 за запись.')+
+  `<div class="card"><h2>Сегодня</h2><div>Калории: <b>${fmt(t.k)}</b> / ${fmt(f.kcal)}</div>${bar(Math.min(100,t.k/f.kcal*100),'#ff9d4d')}<div>Белок: <b>${fmt(t.p)}</b> / ${fmt(f.prot)} г</div>${bar(Math.min(100,t.p/f.prot*100),'#4ade80')}<div class="dim">${foodOk(today())?'✅ День в цель!':'Цель дня ещё не выполнена'}</div><div style="display:flex;gap:5px;margin-top:8px">${[-6,-5,-4,-3,-2,-1,0].map(o=>`<div style="flex:1;text-align:center;padding:6px 0;border-radius:8px;background:${foodOk(wDayStr(o))?'#2fbf71':'#2a3044'};font-size:12px">${foodOk(wDayStr(o))?'✓':'·'}</div>`).join('')}</div></div>`+
+  `<div class="card"><h2>Новая запись</h2><input id="wfn" maxlength="30" placeholder="Что съел (необязательно)"><div class="row"><input id="wfk" inputmode="decimal" placeholder="ккал"><input id="wfp" inputmode="decimal" placeholder="белок, г"></div><button onclick="wfAdd()">Записать</button></div>`+
+  `<div class="card"><h2>Нормы на день</h2><div class="row"><input id="wfK" inputmode="decimal" value="${fmt(f.kcal)}"><input id="wfP" inputmode="decimal" value="${fmt(f.prot)}"></div><button class="sec" onclick="wfGoal()">Сохранить нормы (ккал и белок)</button></div>`+
+  `<div class="card"><h2>Записи сегодня</h2>${t.es.length?f.e.map((x,j)=>x.d===today()?`<div class="flex"><span class="grow">${esc(x.n||'Еда')} · ${fmt(x.k)} ккал · ${fmt(x.p)} г</span><button class="sec" style="width:auto;margin:0" onclick="wfDel(${j})">✕</button></div>`:'').join(''):'<div class="dim">Пока пусто</div>'}</div>`;
+}
+function wfAdd(){
+  const f=wst().food,k=num($('wfk').value),p=$('wfp').value.trim()===''?0:num($('wfp').value);
+  if(!(k>=0&&k<20000)||!(p>=0&&p<2000)||isNaN(k)||isNaN(p))return toast('Впиши калории и белок числами');
+  const d=today(),was=foodOk(d);f.e.push({d,n:$('wfn').value.trim().slice(0,30),k,p});
+  f.pd[d]=(f.pd[d]||0)+1;let g=f.pd[d]<=6?1:0;
+  if(!was&&foodOk(d)&&!f.aw[d]){f.aw[d]=1;g+=15;toast('✅ День в цель! +15 🍎')}
+  wgain('food',g);save();render();
+}
+function wfGoal(){const k=num($('wfK').value),p=num($('wfP').value);if(!(k>0&&k<20000&&p>0&&p<2000))return toast('Впиши числа');const f=wst().food;f.kcal=k;f.prot=p;save();render()}
+function wfDel(j){if(sure('wf'+j)){wst().food.e.splice(j,1);save();render()}}
+
+// ---- 5. Игры ----
+const GMAX={mem:15,rea:400,mat:40};
+function wGameRank(){const g=wst().game;return wrank(wscore(wrank(g.mem,GMAX.mem))+wscore(wrank(g.rea,GMAX.rea))+wscore(wrank(g.mat,GMAX.mat)),21*.5)}
+function wgameView(){
+  const g=wst().game,r=wGameRank(),line=(k,t,u)=>{const x=wrank(g[k],GMAX[k]);return `<div class="step" style="border-color:${x.color}"><span>${medal(x.i,x.n,30)} ${t}</span><b>${u(g[k])} · ${x.name}</b></div>`};
+  return wBack()+wHead('game',r,'Ранг раздела — по рангам трёх игр. Фишки идут за каждую партию.')+
+  `<div class="card"><h2>Рекорды</h2>${line('mem','Память',v=>v+' ур.')}${line('rea','Реакция',v=>v?Math.round(600-v)+' мс':'—')}${line('mat','Счёт',v=>v+' верно')}</div>
+  <div class="card"><h2>Играть</h2><div class="row"><button onclick="gMem()">🧠 Память</button><button onclick="gRea()">⚡ Реакция</button><button onclick="gMat()">➕ Счёт</button></div></div><div class="card" id="gbox"><div class="dim">Выбери игру</div></div>`;
+}
+let gTimers=[];
+const gClear=()=>{gTimers.forEach(t=>{clearTimeout(t);clearInterval(t)});gTimers=[]};
+function gEnd(k,score,chips,label){
+  const g=wst().game,a=wscore(wrank(g[k],GMAX[k]));let msg=label;
+  if(score>g[k]){g[k]=score;msg+=' · 🏆 новый рекорд!'}
+  const b=wscore(wrank(g[k],GMAX[k]));if(b>a){chips+=25;msg+=' · новый ранг игры, +25 🎮'}
+  wgain('game',chips);save();gClear();
+  const box=$('gbox');if(box){box.innerHTML=`<h3>${msg}</h3><div>+${chips} 🎮</div><button onclick="render()">Готово</button>`}
+}
+// память: повтори последовательность
+let gm={seq:[],pos:0,lock:true};
+const GCOL=['#ff4f73','#4ade80','#5fd8ff','#f5c542'];
+function gMem(){
+  gClear();gm={seq:[],pos:0,lock:true};
+  $('gbox').innerHTML=`<h3 id="gmi">Смотри внимательно</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${GCOL.map((c,i)=>`<button id="gmb${i}" style="height:90px;background:${c};opacity:.35" onclick="gmPress(${i})"></button>`).join('')}</div>`;
+  gTimers.push(setTimeout(gmNext,600));
+}
+function gmNext(){
+  gm.seq.push(Math.floor(Math.random()*4));gm.pos=0;gm.lock=true;
+  const i0=$('gmi');if(i0)i0.textContent='Уровень '+gm.seq.length+': смотри';
+  gm.seq.forEach((c,i)=>{
+    gTimers.push(setTimeout(()=>{const b=$('gmb'+c);if(b)b.style.opacity=1},500+i*600));
+    gTimers.push(setTimeout(()=>{const b=$('gmb'+c);if(b)b.style.opacity=.35},500+i*600+380));
+  });
+  gTimers.push(setTimeout(()=>{gm.lock=false;const x=$('gmi');if(x)x.textContent='Теперь ты'},500+gm.seq.length*600));
+}
+function gmPress(c){
+  if(gm.lock||!gm.seq.length)return;
+  const b=$('gmb'+c);if(b){b.style.opacity=1;setTimeout(()=>{b.style.opacity=.35},150)}
+  if(gm.seq[gm.pos]!==c){gm.lock=true;const lv=gm.seq.length-1;return gEnd('mem',lv,Math.max(1,lv*2),'Игра окончена: уровень '+lv)}
+  gm.pos++;
+  if(gm.pos===gm.seq.length){gm.lock=true;gTimers.push(setTimeout(gmNext,700))}
+}
+// реакция
+let gr={t0:0,st:0};
+function gRea(){
+  gClear();gr={t0:0,st:1};
+  $('gbox').innerHTML=`<button id="grb" style="height:140px;background:#8c2f43;font-size:20px" onclick="grTap()">Жди зелёного…</button>`;
+  gTimers.push(setTimeout(()=>{const b=$('grb');if(!b)return;b.style.background='#2fbf71';b.textContent='ЖМИ!';gr.t0=performance.now();gr.st=2},1500+Math.random()*2500));
+}
+function grTap(){
+  if(gr.st===1){gClear();gr.st=0;$('gbox').innerHTML='<h3>Рано! Подожди зелёного</h3><button onclick="gRea()">Ещё раз</button>';return}
+  if(gr.st!==2)return;
+  const ms=Math.max(1,Math.round(performance.now()-gr.t0)),sc=Math.max(0,Math.round(600-ms));gr.st=0;
+  gEnd('rea',sc,Math.max(1,Math.round(sc/40)),'Реакция: '+ms+' мс');
+}
+// счёт за 30 секунд
+let gq={n:0,a:0,left:30};
+function gMat(){
+  gClear();gq={n:0,a:0,left:30};
+  $('gbox').innerHTML=`<div class="flex"><h3 id="gqt" class="grow">30 с</h3><b id="gqn">0</b></div><div id="gqq" class="big" style="text-align:center"></div><div id="gqa" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div>`;
+  gqNew();
+  gTimers.push(setInterval(()=>{gq.left--;const t=$('gqt');if(t)t.textContent=gq.left+' с';if(gq.left<=0){gClear();gEnd('mat',gq.n,gq.n,'Время! Верно: '+gq.n)}},1000));
+}
+function gqNew(){
+  const ops=['+','−','×'],o=ops[Math.floor(Math.random()*3)];let a=2+Math.floor(Math.random()*18),b=2+Math.floor(Math.random()*18),r;
+  if(o==='×'){a=2+Math.floor(Math.random()*11);b=2+Math.floor(Math.random()*11);r=a*b}else if(o==='+')r=a+b;else{if(b>a)[a,b]=[b,a];r=a-b}
+  gq.a=r;const opts=new Set([r]);while(opts.size<4){const d=r+Math.floor(Math.random()*11)-5;if(d!==r&&d>=0)opts.add(d)}
+  const arr=[...opts].sort(()=>Math.random()-.5),q=$('gqq'),box=$('gqa');
+  if(q)q.textContent=a+' '+o+' '+b+' = ?';
+  if(box)box.innerHTML=arr.map(v=>`<button class="sec" style="padding:18px" onclick="gqAns(${v})">${v}</button>`).join('');
+}
+function gqAns(v){if(gq.left<=0)return;if(v===gq.a){gq.n++;const e=$('gqn');if(e)e.textContent=gq.n}gqNew()}
+
+// ---- 6. Коллекция ----
+const COLCATS=['Фильмы','Сериалы','Книги','Игры','Музыка','Другое'];
+let wcC='Фильмы',wcF='';
+function itemRank(r){return r>=10?{i:6,n:1}:{i:[0,0,0,1,2,3,3,4,5,6][Math.max(1,Math.min(9,r))]||0,n:0}}
+function wCollRank(){return wrank(wst().col.length,100)}
+function wcollView(){
+  const w=wst(),r=wCollRank(),list=w.col.map((x,j)=>({x,j})).filter(o=>!wcF||o.x.c===wcF).sort((a,b)=>b.x.r-a.x.r);
+  const cnt={};w.col.forEach(x=>cnt[x.c]=(cnt[x.c]||0)+1);
+  return wBack()+wHead('coll',r,'Ранг растёт от числа записей: «Мастер» — 100. +10 за каждую.')+
+  `<div class="card"><h2>Новая запись</h2><input id="wcn" maxlength="40" placeholder="Название"><div class="chips" style="margin-top:8px">${COLCATS.map(c=>`<a href="javascript:void 0" class="${c===wcC?'on':''}" onclick="wcC='${c}';render()">${c}</a>`).join('')}</div><label>Оценка<select id="wcr">${[10,9,8,7,6,5,4,3,2,1].map(n=>`<option value="${n}">${n} — ${itemRank(n).n?'Олимпия':RANKS[itemRank(n).i][0]}</option>`).join('')}</select></label><input id="wcm" maxlength="60" placeholder="Заметка (необязательно)"><button onclick="wcAdd()">Добавить в «${wcC}»</button></div>`+
+  `<div class="card"><h2>Мой топ</h2><div class="chips" style="margin-bottom:8px"><a href="javascript:void 0" class="${wcF?'':'on'}" onclick="wcF='';render()">Все (${w.col.length})</a>${COLCATS.map(c=>`<a href="javascript:void 0" class="${wcF===c?'on':''}" onclick="wcF='${c}';render()">${c} (${cnt[c]||0})</a>`).join('')}</div>${list.length?list.slice(0,40).map(o=>{const ir=itemRank(o.x.r);return `<div class="flex" style="margin-top:8px"><div>${medal(ir.i,ir.n,38)}</div><div class="grow"><b>${esc(o.x.n)}</b><div class="dim">${esc(o.x.c)} · ${o.x.r}/10${o.x.m?' · '+esc(o.x.m):''}</div></div><button class="sec" style="width:auto;margin:0" onclick="wcDel(${o.j})">✕</button></div>`}).join(''):'<div class="dim">Пока пусто</div>'}</div>`;
+}
+function wcAdd(){
+  const w=wst(),n=$('wcn').value.trim().slice(0,40);if(!n)return toast('Впиши название');
+  const a=wscore(wCollRank());w.col.push({n,c:wcC,r:Number($('wcr').value)||5,m:$('wcm').value.trim().slice(0,60),d:today()});
+  let g=10;if(wscore(wCollRank())>a)g+=30;wgain('coll',g);save();render();toast('Добавлено · +'+g+' ⭐');
+}
+function wcDel(j){if(sure('wc'+j)){wst().col.splice(j,1);save();render()}}
 
 // инвентарь украшений
 function invView(){
@@ -2461,6 +2701,14 @@ function draw(){
   else if(page==='chances')html=chancesView();
   else if(page==='schedule')html=scheduleView();
   else if(page==='radar')html=radarView();
+  else if(page==='world')html=worldView();
+  else if(page==='wskill')html=wskillView();
+  else if(page==='whabit')html=whabitView();
+  else if(page==='wmoney')html=wmoneyView();
+  else if(page==='wfood')html=wfoodView();
+  else if(page==='wgame')html=wgameView();
+  else if(page==='wcoll')html=wcollView();
+  else if(page==='wshop'&&WSEC.some(x=>x[0]===k))html=wShopView(k);
   else if(page==='forecast')html=forecastView();
   else if(page==='stats')html=statsView();
   else if(page==='warm')html=warmView();
