@@ -117,7 +117,7 @@ function fixApp(){
 window.onerror=function(m,src,line){lastError=m+' (строка '+line+')';if(!document.getElementById('app')||!document.getElementById('app').innerHTML)setTimeout(function(){rescue()},0)};
 setTimeout(function(){var a=document.getElementById('app');if(a&&!a.innerHTML.trim())rescue()},3500);
 </script>
-<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">5.3</small><div class="load"><i></i></div></div>
+<div id="splash" onclick="this.remove()"><svg width="130" height="130" viewBox="0 0 100 100"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="#f5c542"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="65" text-anchor="middle" font-size="42" fill="#f5c542">★</text></svg><b>МОИ РАНГИ</b><small style="color:#9db0ff;letter-spacing:4px">5.4</small><div class="load"><i></i></div></div>
 <div id="rest" onclick="stopRest()"></div><div id="fx"></div><div id="app"></div><nav id="nav"></nav><div id="toast"></div>
 <script>
 stage='код загружен';
@@ -300,8 +300,9 @@ function claim(){
   if(d.done)return toast('Сегодняшний приз уже получен');
   g.chain=d.chain+1;g.day=today();g.daily+=PRIZES[d.next];save();render();toast('+'+PRIZES[d.next]+' $');
 }
-const LOGTYPE={'5.3':'Большое обновление','5.2':'Среднее обновление','5.1':'Большое обновление','5.0':'Большое обновление','4.5':'Маленькое обновление','4.4':'Среднее обновление','4.3':'Среднее обновление','4.21':'Маленькое обновление','4.2':'Большое обновление','4.1':'Большое обновление','4.0':'Большое обновление','3.8':'Большое обновление','3.71':'Маленькое обновление','3.7':'Среднее обновление','3.6':'Среднее обновление','3.5':'Среднее обновление','3.4':'Среднее обновление','3.3':'Среднее обновление','3.2':'Большое обновление','3.21':'Маленькое обновление','3.1':'Среднее обновление','3.03':'Багфикс','3.02':'Багфикс','3.01':'Багфикс','3.0':'Большое обновление'};
+const LOGTYPE={'5.4':'Маленькое обновление','5.3':'Большое обновление','5.2':'Среднее обновление','5.1':'Большое обновление','5.0':'Большое обновление','4.5':'Маленькое обновление','4.4':'Среднее обновление','4.3':'Среднее обновление','4.21':'Маленькое обновление','4.2':'Большое обновление','4.1':'Большое обновление','4.0':'Большое обновление','3.8':'Большое обновление','3.71':'Маленькое обновление','3.7':'Среднее обновление','3.6':'Среднее обновление','3.5':'Среднее обновление','3.4':'Среднее обновление','3.3':'Среднее обновление','3.2':'Большое обновление','3.21':'Маленькое обновление','3.1':'Среднее обновление','3.03':'Багфикс','3.02':'Багфикс','3.01':'Багфикс','3.0':'Большое обновление'};
 const LOG=[
+  ['5.4','22.12.2026',['Новая категория магазина «Картинки»: вместо цифры в медали — картинка','8 наборов: Эволюция животных, Оружие, Огонь и энергия, Космос, Сокровища, Мифические существа, Сила, Кристаллы (рисованные)','Работают с любым дизайном медали']],
   ['5.3','22.12.2026',['Новые звания: Камень, Бронза, Серебро, Золото, Алмаз, Платина, Мастер, Олимпия','Уровни «МАКС х1, х2…» убраны: Олимпия — высшее звание','Престиж теперь открывается на звании «Олимпия»'],'Большое обновление'],
   ['5.2','22.12.2026',['Меню: форма кнопок (круги, квадраты, пилюли, шестигранники), расположение (по центру, раздельные, большая кнопка), индикатор выбранной','11 видов панели, включая «Как в первых версиях», брутализм, ретро-терминал, бумагу, карбон','13 готовых стилей одним нажатием','Эмодзи-значки как в первых версиях'],'Среднее обновление'],
   ['5.1','21.12.2026',['Настройка меню: положение (снизу, сверху, слева, справа, скрыть), стиль, размер, подписи','Свой набор пунктов (2–7) и порядок','Кнопка ☰ и аватарка профиля в любом углу','Магазин: 7 цветных оформлений меню (неон, золото, закат, лёд и др.)'],'Большое обновление'],
@@ -1535,13 +1536,41 @@ const MEDALD=[
 ['Пламя','Огненный значок, пламя растёт',(c,i)=>`<path d="M50 6c4 16 24 24 24 48a24 24 0 0 1-48 0c0-12 6-18 10-26 2 8 6 10 8 10-2-14 2-24 6-32Z" fill="${c}"/><path d="M50 40c2 8 12 12 12 24a12 12 0 0 1-24 0c0-6 4-10 6-14 1 4 4 5 4 5-1-6 0-11 2-15Z" fill="${MBG}" opacity=".85"/><text x="50" y="78" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">§L§</text>`],
 ['Печать','Круглая печать с зубчатым краем',(c,i)=>`<polygon points="${Array.from({length:32},(_,k)=>{const a=k*Math.PI/16,r=k%2?40:46;return (50+Math.cos(a)*r).toFixed(1)+','+(50+Math.sin(a)*r).toFixed(1)}).join(' ')}" fill="${c}"/><circle cx="50" cy="50" r="33" fill="none" stroke="${MBG}" stroke-width="3"/><text x="50" y="50" text-anchor="middle" font-size="12" font-weight="800" fill="${MBG}">РАНГ</text><text x="50" y="72" text-anchor="middle" font-size="26" font-weight="800" fill="${MBG}">§L§</text>`]
 ];
-function medalClassic(i,n,size){return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="flex:none"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="${RANKS[i][1]}"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/><text x="50" y="${n?62:64}" text-anchor="middle" font-size="${n?34:40}" font-weight="800" fill="${n?OLY:RANKS[i][1]}">${n?'👑':i===6?'★':i||'–'}</text></svg>`}
-function medal(i,n,size,dsg){
+const PICS=[['Обычные цифры',null],
+['Эволюция животных',['🐛','🐭','🐺','🐻','🦁','🐯','🐲','🦅']],
+['Оружие',['🪨','🪓','🗡️','⚔️','🏹','🔱','🛡️','👑']],
+['Огонь и энергия',['🪨','🕯️','🔥','⚡','🌋','☄️','🌟','☀️']],
+['Космос',['🌑','🌒','🌓','🌕','🪐','🚀','🌌','☀️']],
+['Сокровища',['🪨','🧱','🪙','💰','💎','🔮','🏆','👑']],
+['Мифические существа',['🧌','🧝','🧙','🧚','🦄','🐉','😇','⚡']],
+['Сила',['✊','💪','🦾','🏋️','🥇','🏅','🏆','👑']],
+['Кристаллы',-1]];
+function crystalG(c,k){
+  if(k===0)return `<ellipse cx="50" cy="62" rx="20" ry="13" fill="${c}"/><ellipse cx="44" cy="58" rx="8" ry="4" fill="#fff3"/>`;
+  const n=Math.min(1+Math.floor(k/1.4),5),xs=[50,36,64,28,72],hs=[34,24,26,16,18],ws=[11,8,8,6,6];let o='';
+  for(let q=0;q<n;q++){const x=xs[q],h=hs[q]+(k>5?6:0),w=ws[q];o+=`<polygon points="${x},${68-h*1.3} ${x+w},${68-h*.4} ${x+w},68 ${x-w},68 ${x-w},${68-h*.4}" fill="${c}"/><polygon points="${x},${68-h*1.3} ${x+w},${68-h*.4} ${x},${68-h*.4}" fill="#fff4"/>`}
+  if(k>=6)o+=`<polygon points="50,14 53,22 61,23 55,28 57,36 50,32 43,36 45,28 39,23 47,22" fill="#fff" opacity=".9"/>`;
+  if(k===7)o+=`<circle cx="50" cy="50" r="30" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="3 5"/>`;
+  return o}
+function picSet(){try{const w=worn('pic');return w&&w.cat==='pic'?Number(w.value)||0:0}catch(e){return 0}}
+function medalClassic(i,n,size,pic){
+  const c=n?OLY:RANKS[i][1],k=n?7:i,P=pic?PICS[pic][1]:null;
+  let mid;
+  if(P===-1)mid=crystalG(c,k);
+  else if(P)mid=`<text x="50" y="64" text-anchor="middle" font-size="38">${P[k]}</text>`;
+  else mid=`<text x="50" y="${n?62:64}" text-anchor="middle" font-size="${n?34:40}" font-weight="800" fill="${c}">${n?'👑':i===6?'★':i||'–'}</text>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="flex:none"><path d="M50 3 91 26v48L50 97 9 74V26Z" fill="${RANKS[i][1]}"/><path d="M50 13 82 31v38L50 87 18 69V31Z" fill="#10131c"/>${mid}</svg>`}
+function medal(i,n,size,dsg,pic){
   let d=dsg;
+  if(pic===undefined)pic=picSet();
   if(d===undefined){try{const w=worn('medal');d=w&&w.cat==='medal'?Number(w.value)||0:0}catch(e){d=0}}
-  if(!d||!MEDALD[d])return medalClassic(i,n,size);
+  if(!d||!MEDALD[d])return medalClassic(i,n,size,pic);
+  const c=n?OLY:RANKS[i][1],k=n?7:i,P=pic?PICS[pic][1]:null;
   const L=n?'👑':i===6?'★':i||'–';
-  let g=MEDALD[d][2](n?OLY:RANKS[i][1],i).replace(/(<text [^>]*?font-size="(\d+)"[^>]*?)>§L§<\/text>/g,(m,t,fs)=>`${String(L).length>1?t+` textLength="${Math.round(String(L).length*fs*.62)}" lengthAdjust="spacingAndGlyphs"`:t}>${L}</text>`);
+  let g=MEDALD[d][2](c,i).replace(/(<text [^>]*?font-size="(\d+)"[^>]*?)>§L§<\/text>/g,(m,t,fs)=>{
+    if(P===-1)return `<g transform="translate(50 50) scale(${(fs/40*.8).toFixed(2)}) translate(-50 -50)">${crystalG(c,k)}</g>`;
+    if(P)return `${t}>${P[k]}</text>`;
+    return `${String(L).length>1?t+` textLength="${Math.round(String(L).length*fs*.62)}" lengthAdjust="spacingAndGlyphs"`:t}>${L}</text>`});
   return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="flex:none">${g}</svg>`;
 }
 
@@ -2093,7 +2122,7 @@ function invView(){
   +`<h2>Титулы · ${g.titles.length}</h2><div class="card">${g.titles.map((t,k)=>`<div class="step" style="border-color:#f5c542" onclick="wearTitle(${k})"><span>🏷 ${esc(t)}</span><b>${g.use.title===t?'Снять':'Надеть'}</b></div>`).join('')||'<div class="dim">Пока нет титулов</div>'}</div>`;
 }
 function wear(id){const g=game(),i=ITEMS[id];if(!i)return;if(g.use[i.cat]===id)delete g.use[i.cat];else g.use[i.cat]=id;save();render()}
-const preview=i=>i.cat==='medal'?`<div class="pv">${medal(4,0,56,Number(i.value))}</div>`:i.cat==='menu'?`<div class="pv"><div style="display:flex;gap:6px;padding:7px 10px;border-radius:14px;background:${MSKINS[i.value][1]||'#161a28'};border:1px solid ${MSKINS[i.value][2]||'#ffffff33'};box-shadow:${MSKINS[i.value][4]||'none'}"><span style="width:10px;height:10px;border-radius:50%;background:${MSKINS[i.value][3]||'#8fa6ff'}"></span><span style="width:10px;height:10px;border-radius:50%;background:#8f96ad"></span><span style="width:10px;height:10px;border-radius:50%;background:#8f96ad"></span></div></div>`:i.cat==='theme'?`<div class="pv" style="background:${THEMES[i.value][3]};border:1px solid #444c66"><span style="padding:4px 12px;border-radius:10px;background:linear-gradient(135deg,${THEMES[i.value][1]},${THEMES[i.value][2]});font-weight:700">Aa</span></div>`:i.cat==='live'?`<div class="pv">${avatar(worn('avatar').value,'border:3px solid #333a52',48,Number(i.value))}</div>`:i.cat==='avatar'?`<div class="pv" style="font-size:36px">${i.value}</div>`:i.cat==='frame'?`<div class="pv">${avatar(worn('avatar').value,i.value,50)}</div>`:i.cat==='color'?`<div class="pv" style="font-size:22px;font-weight:800"><span style="${i.value}">${esc(game().nick)}</span></div>`:i.cat==='fx'?`<div class="pv" style="font-size:34px">${i.value||'∅'}</div>`:`<div class="pv" style="background:${i.value};border:1px solid #444c66"></div>`;
+const preview=i=>i.cat==='pic'?`<div class="pv" style="gap:2px">${[1,3,5,7].map(k=>medal(k<7?k:6,k===7?1:0,34,undefined,Number(i.value))).join('')}</div>`:i.cat==='medal'?`<div class="pv">${medal(4,0,56,Number(i.value))}</div>`:i.cat==='menu'?`<div class="pv"><div style="display:flex;gap:6px;padding:7px 10px;border-radius:14px;background:${MSKINS[i.value][1]||'#161a28'};border:1px solid ${MSKINS[i.value][2]||'#ffffff33'};box-shadow:${MSKINS[i.value][4]||'none'}"><span style="width:10px;height:10px;border-radius:50%;background:${MSKINS[i.value][3]||'#8fa6ff'}"></span><span style="width:10px;height:10px;border-radius:50%;background:#8f96ad"></span><span style="width:10px;height:10px;border-radius:50%;background:#8f96ad"></span></div></div>`:i.cat==='theme'?`<div class="pv" style="background:${THEMES[i.value][3]};border:1px solid #444c66"><span style="padding:4px 12px;border-radius:10px;background:linear-gradient(135deg,${THEMES[i.value][1]},${THEMES[i.value][2]});font-weight:700">Aa</span></div>`:i.cat==='live'?`<div class="pv">${avatar(worn('avatar').value,'border:3px solid #333a52',48,Number(i.value))}</div>`:i.cat==='avatar'?`<div class="pv" style="font-size:36px">${i.value}</div>`:i.cat==='frame'?`<div class="pv">${avatar(worn('avatar').value,i.value,50)}</div>`:i.cat==='color'?`<div class="pv" style="font-size:22px;font-weight:800"><span style="${i.value}">${esc(game().nick)}</span></div>`:i.cat==='fx'?`<div class="pv" style="font-size:34px">${i.value||'∅'}</div>`:`<div class="pv" style="background:${i.value};border:1px solid #444c66"></div>`;
 
 // ---------- пропуск по эскизу ----------
 const eventBox=(ev)=>{const done=evDone().includes(ev.id),cur=Math.min(eventCur(ev),ev.target);return `<b class="evn">${ev.name}</b><div>${ev.text}</div>${bar(done?100:cur/ev.target*100,'#ff4f73')}<div class="dim">${done?'✅ Выполнено':cur+' из '+ev.target+' · '+(ev.title?ev.prize+' $ и титул':ev.gift?'украшение':ev.prize+' $')}</div>`};
@@ -2141,7 +2170,7 @@ function chancesView(){
 }
 
 // ---------- валюта, магазин, украшения, титулы ----------
-const CATS=[['avatar','Аватарки'],['frame','Рамки'],['bg','Фоны'],['card','Карточки'],['color','Цвет ника'],['fx','Эффекты'],['medal','Медали'],['theme','Темы'],['live','Живой профиль'],['menu','Меню']];
+const CATS=[['avatar','Аватарки'],['frame','Рамки'],['bg','Фоны'],['card','Карточки'],['color','Цвет ника'],['fx','Эффекты'],['medal','Медали'],['theme','Темы'],['live','Живой профиль'],['menu','Меню'],['pic','Картинки']];
 const ITEMS={};
 function item(cat,n,name,value,price){ITEMS[cat+n]={id:cat+n,cat,name,value,price}}
 '🙂 😎 🤠 🥷 🧙 🦸 🤖 👽 👻 💀 🎃 🐱 🐶 🦊 🐺 🦁 🐯 🐻 🐼 🐨 🐸 🐵 🦍 🐲 🐉 🦅 🦉 🦈 🐊 🦂 🐍 🦄 🐝 🐙 🦖 🦏 🐂 🐗 🦬 🐧 🔥 ⚡ 🌟 🌙 🌋 🌪 💎 👑 🏆 🥇 💪 🏋 🤸 🚀 🛡 ⚔'.split(' ').forEach((a,i)=>item('avatar',i,a,a,i?30+Math.floor(i/8)*30:0));
@@ -2155,6 +2184,7 @@ MEDALD.forEach((d,j)=>item('medal',j,d[0],j,j?120+j*15:0));
 THEMES.forEach((t,j)=>item('theme',j,t[0],j,j?220+j*30:0));
 LIVES.forEach((n,j)=>item('live',j,n,j,j?150+j*35:0));
 MSKINS.forEach((t,j)=>item('menu',j,t[0],j,j?120+j*40:0));
+PICS.forEach((t,j)=>item('pic',j,t[0],j,j?150+j*30:0));
 TINTS.forEach((t,i)=>item('color',i,t[0],`color:${t[1]}`,i?40+i*5:0));
 [['Огненный','#ff3d3d,#ffd23d'],['Ледяной','#8ef,#77f'],['Радуга','red,orange,yellow,lime,cyan,violet'],['Неоновый','#0ff,#f0f'],['Золотой слиток','#a67c00,#fff2b0,#a67c00'],['Ядовитый','#b6f23a,#2ee6c5'],['Закатный','#ff8a2a,#ff2e88,#a86bff'],['Серебряный','#777,#fff,#777']].forEach((g,i)=>item('color',14+i,g[0],`background:linear-gradient(90deg,${g[1]});-webkit-background-clip:text;background-clip:text;color:transparent`,200+i*30));
 [['Без эффекта',''],['Снег','❄'],['Звёзды','⭐'],['Огоньки','🔥'],['Молнии','⚡'],['Сердца','❤'],['Листья','🍁'],['Сакура','🌸'],['Пузыри','🫧'],['Монеты','🪙'],['Алмазы','💎'],['Короны','👑'],['Гантели','🏋'],['Конфетти','🎉'],['Призраки','👻'],['Метеоры','☄'],['Бабочки','🦋'],['Мячи','⚽']].forEach((f,i)=>item('fx',i,f[0],f[1],i?150+i*20:0));
@@ -2220,7 +2250,7 @@ function shopView(cat){
   if(cat==='bundle')return shopHead('bundle')+bundleView();
   if(!CATS.some(c=>c[0]===cat))cat='avatar';
   const g=game(),list=Object.values(ITEMS).filter(i=>i.cat===cat&&(!i.pass||g.owned.includes(i.id)));
-  const preview=i=>i.cat==='medal'?`<div class="pv">${medal(4,0,56,Number(i.value))}</div>`:i.cat==='menu'?`<div class="pv"><div style="display:flex;gap:6px;padding:7px 10px;border-radius:14px;background:${MSKINS[i.value][1]||'#161a28'};border:1px solid ${MSKINS[i.value][2]||'#ffffff33'};box-shadow:${MSKINS[i.value][4]||'none'}"><span style="width:10px;height:10px;border-radius:50%;background:${MSKINS[i.value][3]||'#8fa6ff'}"></span><span style="width:10px;height:10px;border-radius:50%;background:#8f96ad"></span><span style="width:10px;height:10px;border-radius:50%;background:#8f96ad"></span></div></div>`:i.cat==='theme'?`<div class="pv" style="background:${THEMES[i.value][3]};border:1px solid #444c66"><span style="padding:4px 12px;border-radius:10px;background:linear-gradient(135deg,${THEMES[i.value][1]},${THEMES[i.value][2]});font-weight:700">Aa</span></div>`:i.cat==='live'?`<div class="pv">${avatar(worn('avatar').value,'border:3px solid #333a52',48,Number(i.value))}</div>`:i.cat==='avatar'?`<div class="pv" style="font-size:36px">${i.value}</div>`:i.cat==='frame'?`<div class="pv">${avatar(worn('avatar').value,i.value,50)}</div>`:i.cat==='color'?`<div class="pv" style="font-size:22px;font-weight:800"><span style="${i.value}">${esc(g.nick)}</span></div>`:i.cat==='fx'?`<div class="pv" style="font-size:34px">${i.value||'∅'}</div>`:`<div class="pv" style="background:${i.value};border:1px solid #444c66"></div>`;
+  const preview=i=>i.cat==='pic'?`<div class="pv" style="gap:2px">${[1,3,5,7].map(k=>medal(k<7?k:6,k===7?1:0,34,undefined,Number(i.value))).join('')}</div>`:i.cat==='medal'?`<div class="pv">${medal(4,0,56,Number(i.value))}</div>`:i.cat==='menu'?`<div class="pv"><div style="display:flex;gap:6px;padding:7px 10px;border-radius:14px;background:${MSKINS[i.value][1]||'#161a28'};border:1px solid ${MSKINS[i.value][2]||'#ffffff33'};box-shadow:${MSKINS[i.value][4]||'none'}"><span style="width:10px;height:10px;border-radius:50%;background:${MSKINS[i.value][3]||'#8fa6ff'}"></span><span style="width:10px;height:10px;border-radius:50%;background:#8f96ad"></span><span style="width:10px;height:10px;border-radius:50%;background:#8f96ad"></span></div></div>`:i.cat==='theme'?`<div class="pv" style="background:${THEMES[i.value][3]};border:1px solid #444c66"><span style="padding:4px 12px;border-radius:10px;background:linear-gradient(135deg,${THEMES[i.value][1]},${THEMES[i.value][2]});font-weight:700">Aa</span></div>`:i.cat==='live'?`<div class="pv">${avatar(worn('avatar').value,'border:3px solid #333a52',48,Number(i.value))}</div>`:i.cat==='avatar'?`<div class="pv" style="font-size:36px">${i.value}</div>`:i.cat==='frame'?`<div class="pv">${avatar(worn('avatar').value,i.value,50)}</div>`:i.cat==='color'?`<div class="pv" style="font-size:22px;font-weight:800"><span style="${i.value}">${esc(g.nick)}</span></div>`:i.cat==='fx'?`<div class="pv" style="font-size:34px">${i.value||'∅'}</div>`:`<div class="pv" style="background:${i.value};border:1px solid #444c66"></div>`;
   return `<h1>Магазин</h1><button class="sec" style="margin-bottom:12px" onclick="location.hash='inv'">🎒 Мой инвентарь</button><div class="card"><div class="big">${coins()} $</div><div class="dim">Ежедневный приз, +10 за тренировку и награды за ранги</div></div>
   ${shopChips(cat)}
   <div class="dim" style="margin:8px 0">Товаров: ${list.length} из ${Object.keys(ITEMS).length}</div>
